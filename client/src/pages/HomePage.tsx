@@ -176,6 +176,10 @@ export function HomePage() {
   const showMap = Boolean(mapsEmbedApiKey) && !mapFailed;
 
   useEffect(() => {
+    if (window.location.hash === "#contact") document.getElementById("contact")?.scrollIntoView();
+  }, []);
+
+  useEffect(() => {
     if (isDesktop || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = window.setInterval(() => {
       setActiveTestimonial((current) => (current + 1) % content.testimonials.length);

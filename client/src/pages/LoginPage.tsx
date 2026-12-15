@@ -66,7 +66,7 @@ export function LoginPage() {
     try {
       await auth.login({ username, password }, remember);
       const destination = (location.state as { from?: string } | null)?.from;
-      navigate(LEGACY_ADMIN_ENABLED && destination?.startsWith("/admin") ? destination : "/admin/tools", { replace: true });
+      navigate(LEGACY_ADMIN_ENABLED && destination?.startsWith("/admin") ? destination : LEGACY_ADMIN_ENABLED ? "/admin" : "/admin/account", { replace: true });
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 429) {
         setBlockedSeconds(Math.max(1, caught.retryAfterSeconds ?? 60));

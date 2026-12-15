@@ -1,6 +1,6 @@
 # Pronunciation Lab · Luyện phát âm cùng cô Vy
 
-Mục tiêu là học và tự luyện en-US miễn phí ở /hoc/ipa cho lớp 1–9, không tài khoản, không gửi bản thu. Chỉ lưu tiến độ cục bộ. Không thay đổi API, hạ tầng hoặc nghiệp vụ cũ.
+Mục tiêu là học và tự luyện en-US miễn phí ở /hoc cho lớp 1–9, không tài khoản, không gửi bản thu. Chỉ lưu tiến độ cục bộ.
 
 ## Kiểm chứng IPA-01 · DONE
 
@@ -15,28 +15,28 @@ Chromium Windows, Playwright, một luồng, file phục vụ từ đĩa qua rou
 
 41 mục học, gồm 10 nguyên âm đơn kể cả schwa, 2 âm có màu r, 5 nguyên âm đôi và 24 phụ âm. Đây là phân nhóm sư phạm, không khẳng định số âm vị duy nhất. Tham khảo [bảng 5, NPTEL](https://archive.nptel.ac.in/content/storage2/courses/109106085/downloads/03-%20Phonetics%20and%20Phonology-%20week%203.pdf#page=8) và đối chiếu CMUdict en của Pronunciada. Phiên âm rộng. Model có g, l̴ và ɜ˞. Ký hiệu sư phạm tương ứng là /ɡ/, /l/ và /ɝ/ hoặc /ɚ/ theo trọng âm. STRUT trong cup được model biểu diễn bằng ə kèm biến thể ʌ. Cho phép cot–caught merger và dạng yếu can. Flap [ɾ] là biến thể /t, d/, không tách thành bài riêng. Ví dụ và hình SVG tự soạn, targets sinh từ Pronunciada và CMUdict, tách giọng hiển thị en-US khỏi mã en của model. Khi bổ sung en-GB cần bộ mục tiêu riêng.
 
-## Trạng thái bàn giao
+## Luồng học
 
-Các đường dẫn dưới đây tương đối với `client/src/features/ipa/`. DONE áp dụng cho phạm vi kiểm chứng trên Chromium Windows.
+Tại `/hoc`, chọn Học bảng IPA, Luyện nói AI hoặc Tiến độ và ôn tập. Giữ các liên kết `/hoc/ipa`, bảng và bài `/hoc/ipa/sound/:slug`. Nghe cặp âm ngay trong bài. Mẫu en-US dùng Web Speech theo thiết bị. Thu tối đa 15 giây, xem waveform, nghe lại và so sánh. Worker chỉ tải model khi cần. Rời phiên phải dừng track và giải phóng Worker. Không gửi bản thu lên API.
 
-| Mốc | Trạng thái | Kết quả |
-| --- | --- | --- |
-| IPA-01 | DONE | PoC WASM, giới hạn và benchmark ở trên |
-| IPA-02 | DONE | content/catalog, lexicon, targets và routes. Mẫu giọng en-US trong từ và câu qua Web Speech, không có bộ audio âm rời độc lập |
-| IPA-03 | DONE | pages/IpaLab, components/Chart và Visuals. Trang chủ, bảng và 41 bài ở /hoc/ipa/sound/:slug dùng từ mẫu làm slug |
-| IPA-04 | DONE | hooks/useRecorder, audio/recorder và ai/provider, worker. Thu tối đa 15 giây, một Worker mỗi phiên luyện, hủy khi đổi chế độ hoặc rời trang |
-| IPA-05 | DONE | pages/Practice và ai/feedback. Điểm toàn bài, từ, âm, đoạn nghe gần đúng và gợi ý. Không xác định âm thay thế |
-| IPA-06 | DONE | games/Game. Năm câu mỗi vòng, chọn từ nghe được, chọn phiên âm, ghép âm với từ, chuyển sang thử nói |
-| IPA-07 | DONE | storage/progress và pages/Progress. Lưu 500 lượt gần nhất, trung bình tối đa 5 điểm mỗi âm, ôn dưới 80%, chuỗi ngày UTC+7, số lượt đạt 100 và reset |
-| IPA-08 | IN_PROGRESS | Đã kiểm tra build, SEO, mobile giả lập và cache. Chưa kiểm chứng thiết bị di động thật hoặc hiệu chuẩn giọng trẻ |
+Giữ khóa `covy.ipa.en-US.v1`. Chỉ đọc tối đa 500 lượt nói hợp lệ theo từ, cụm từ hoặc câu, có điểm âm và tổng nguyên 0–100, mốc thời gian hợp lệ và âm trong danh mục. Bỏ điểm trò chơi ngay khi đọc. Trung bình tối đa 5 lần gần nhất cho từng âm, dưới 80 cho phép ôn trực tiếp. Chưa có dữ liệu khác với 0 điểm. Không suy diễn âm thay thế.
 
-## Tích hợp và cách kiểm tra
+## Tích hợp
 
-- Mốc gần nhất IPA-07 trên nhánh `feature/ipa-pronunciation-lab`. Bắt đầu từ App.tsx, entry-server.tsx, learning/seo/learningMetadata.ts và pages/IpaLab.tsx. /hoc/ipa và /chart cùng các bài học vào sitemap. /practice, /listen, /games, /progress và /review là noindex. Không truy cập micro hay tạo Worker lúc prerender.
 - Khi sửa bài, dùng `pronunciada.core.phones_for(text, "en")` 1.4.0 ở môi trường riêng cho từ, “Say + từ” và câu. Giữ biến thể theo vị trí bằng khóa câu#chỉ_số, rồi so sánh JSON với prompts. Đã đối chiếu đủ 123/123 target, không sai khác. Không chạy Python khi build hoặc production. Giấy phép ở client/public/ipa/pronunciada.txt.
-- Chạy `npm -w client run build`, `npm -w client run test:ipa` và `npm -w client run test:e2e:ipa`. Đặt IPA_TEST_WAV đến WAV tổng hợp đọc “cat” để kiểm tra inference và cache thật. Không có WAV chỉ kiểm tra UI và thu âm. Unit IPA và learning 24/24. Typecheck, build, E2E IPA và regression public-learning đạt trên Windows. Vite cảnh báo externalize module Node trong nhánh tương thích của Emscripten, Worker Chromium vẫn chạy. Đã review Chromium 360/390/430/1440 px, từ chối quyền, dừng track, hủy Worker, lưu và reset tiến độ. Không có POST trong smoke.
-- Vite 220 trang. JS chính 260.84 kB, gzip 81.71 kB (+0.73 kB gzip). IPA lazy 38.66 kB JS và 4.45 kB CSS. Worker 49.47 kB, WASM 13.20 MB. Lần đầu từ bấm chấm tới điểm 97 mất 4919 ms gồm tải mạng, khởi tạo và inference, timer UI 50 ms chạy 98 lần. Tải lại trang và chặn HF, cache vẫn hoạt động trong 1900 ms. Không coi đây là benchmark VPS hay điện thoại.
 - Bước tiếp theo dùng HTTPS trên Android RAM thấp và iOS Safari, xác minh en-US, MediaRecorder, phát lại, memory pressure, thu hồi quyền và chấm khi mạng yếu. Đánh giá giọng trẻ có đồng ý hợp lệ trước khi hiệu chuẩn. Nếu cần âm rời độc lập, phải thu hoặc cấp phép riêng, xác thực model với nhãn chuyên môn. Giữ tự nghe khi chưa đủ bằng chứng.
-
-
 Mẫu có ghi công cụ thể [speechocean762](https://github.com/moglearn/pronunciada/blob/defd1d6678c1284cec377282aeb7a72b9412a28f/site/samples/ATTRIBUTION.md) CC BY 4.0, test 000240010, người lớn. Chromium local với target thủ công “It was good for me” 78.17 (378 ms), thay good bằng bad trong target 62.20 (307 ms), cắt nửa cuối audio 20.51 (274 ms), im lặng và nhiễu 0.01. Không kết luận model nhận diện được âm thay thế.
+
+## Product Simplification
+
+- [x] CLEAN-01 DONE · audit. CI 49566498566 lỗi test Worker. Google Drive còn cần cho Sheets. Auth, Excel và nghiệp vụ lớp giữ nguyên.
+- [x] CLEAN-02 DONE · gỡ PDF và pipeline riêng
+- [x] CLEAN-03 DONE · gỡ học từ vựng
+- [x] CLEAN-04 DONE · tiến độ IPA
+- [x] CLEAN-05 DONE · giao diện
+- [x] CLEAN-06 DONE · dọn source
+- [x] CLEAN-07 DONE · kiểm thử local, rà diff và lập hồ sơ bàn giao
+
+Không có blocker local. Đã chạy build, typecheck, lint, unit, MySQL Sheets/mật khẩu, E2E trang chủ, sách, IPA và phiên đăng nhập. Dùng `IPA_TEST_WAV` với WAV “cat” khi chạy `npm -w client run test:e2e:ipa` để kiểm chứng inference và cache. Không có WAV thì smoke không chứng minh model chấm được.
+
+Điểm tiếp tục khi bảo trì ở `client/src/features/ipa/pages/IpaLab.tsx`, `storage/progress.ts`, `client/src/features/learning/seo/learningMetadata.ts` và `deploy/nginx.conf`. Đối chiếu CI theo SHA trước khi phát hành. Xem [bàn giao và việc cần duyệt riêng](../changes/2026-12/PRODUCT-SIMPLIFICATION.md).

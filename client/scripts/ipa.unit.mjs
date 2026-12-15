@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { sounds, byPhone } from "../src/features/ipa/content/catalog.ts";
 import { display, prompts } from "../src/features/ipa/content/targets.ts";
 import { evaluate } from "../src/features/ipa/ai/feedback.ts";
-import { mastery, streak, weak } from "../src/features/ipa/storage/progress.ts";
+import {
+  mastery,
+  parseProgress,
+  weak,
+} from "../src/features/ipa/storage/progress.ts";
 import {
   learningRouteMetadata,
   stableLearningPathnames,
@@ -53,22 +57,42 @@ test("low scores give articulatory guidance, never infer a substitute or score m
     undefined,
   );
 });
-test("review prioritizes weak sounds and counts Vietnamese calendar days", () => {
-  const now = Date.parse("2026-01-01T17:01:00Z");
-  const h = [
-    { word: "cat", score: 30, at: now },
-    { word: "ship", score: 100, at: now - 120000 },
-  ];
-  assert.equal(streak(h, now), 2);
-  assert.equal(streak(h, now + 2 * 86400000), 0);
+test("v1 history retains only valid AI scores for mastery and review", () => {
+  const at = Date.now();
+  const valid = { word: "cat", mode: "Nói · Từ", score: 38, total: 85, at };
+  const { history: h } = parseProgress(
+    JSON.stringify({
+      history: [
+        { ...valid, mode: "Nghe", score: 100 },
+        { ...valid, mode: "Ghép từ", total: undefined },
+        { ...valid, mode: "Phiên âm" },
+        { ...valid, total: undefined },
+        { ...valid, score: -1 },
+        { ...valid, total: 101 },
+        null,
+        valid,
+        { ...valid, word: "ship", score: 95, mode: "Nói · Câu" },
+        { ...valid, word: "bird", mode: "Nói · Cụm từ", score: 5 },
+      ],
+    }),
+  );
+  assert.equal(h.length, 3);
   assert.equal(mastery(h, sounds[0]), -1);
+  assert.equal(
+    mastery(
+      h,
+      sounds.find((s) => s.word === "cat"),
+    ),
+    38,
+  );
   assert.deepEqual(
     weak(h).map((s) => s.word),
-    ["cat"],
+    ["bird", "cat"],
   );
+  assert.deepEqual(parseProgress("not JSON").history, []);
 });
 test("sitemap excludes private practice and retains public IPA entries", () => {
-  for (const path of ["/hoc/ipa", "/hoc/ipa/chart"])
+  for (const path of ["/hoc", "/hoc/ipa/chart"])
     assert.ok(stableLearningPathnames.includes(path));
   assert.match(learningRouteMetadata("/hoc/ipa/practice").robots, /noindex/);
   assert.equal(learningRouteMetadata("/hoc/ipa/unknown").valid, false);

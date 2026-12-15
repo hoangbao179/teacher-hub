@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import type { Attempt } from "../types";
 import { byWord } from "../content/catalog";
-import { weak, streak } from "../storage/progress";
+import { weak, mastery } from "../storage/progress";
 import { Chart } from "../components/Chart";
+
 export function Progress({
   history,
   reset,
@@ -13,54 +14,43 @@ export function Progress({
   const review = weak(history);
   return (
     <>
-      <h1>Tiến độ của em</h1>
+      <h1>Tiến độ và ôn tập</h1>
+      <p>
+        Điểm mỗi âm là trung bình tối đa 5 lượt chấm phát âm gần nhất trên thiết
+        bị này.
+      </p>
       {history.length ? (
         <>
-          <div className="panel tone0">
-            <b>
-              {streak(history)} ngày liên tiếp · {history.length} lượt ·{" "}
-              {history.filter((a) => a.score === 100).length} lần đạt 100
-            </b>
-            <div
-              className="bars"
-              role="img"
-              aria-label="Điểm âm hoặc trò chơi của 20 lượt gần đây, từ cũ đến mới"
-            >
-              {history
-                .slice(0, 20)
-                .reverse()
-                .map((a, i) => (
-                  <i
-                    key={i}
-                    title={a.word + " " + a.score}
-                    style={{ height: a.score + "%" }}
-                  />
-                ))}
-            </div>
-            <small>Điểm từng lượt gần đây · 0–100</small>
-          </div>
-          <h2>Âm cần luyện thêm</h2>
-          <div className="row">
+          <section className="panel">
+            <h2>Âm cần ôn · dưới 80 điểm</h2>
+            {!review.length && <p>Các âm đã luyện đều đạt từ 80 điểm.</p>}
             {review.map((s) => (
-              <Link key={s.word} to={"/hoc/ipa/sound/" + s.word}>
-                /{s.ipa}/
-              </Link>
+              <div key={s.word} className="row spread">
+                <strong>
+                  /{s.ipa}/ · {s.word} · {mastery(history, s)}/100
+                </strong>
+                <div className="row">
+                  <Link to={"/hoc/ipa/sound/" + s.word}>Xem bài</Link>
+                  <Link
+                    className="primary"
+                    to={"/hoc/ipa/practice?word=" + s.word}
+                  >
+                    Luyện nói
+                  </Link>
+                </div>
+              </div>
             ))}
-            {!review.length && "Em đang làm rất tốt!"}
-            <Link className="primary" to="/hoc/ipa/review">
-              Ôn ngay
-            </Link>
-          </div>
+          </section>
           <details>
-            <summary>Lịch sử trên máy này ({history.length})</summary>
+            <summary>Lịch sử chấm phát âm ({history.length})</summary>
             <ol>
               {history.map((a, i) => (
                 <li key={i}>
                   {new Date(a.at).toLocaleDateString("vi-VN", {
                     timeZone: "Asia/Ho_Chi_Minh",
                   })}{" "}
-                  · {a.mode} · /{byWord(a.word)?.ipa}/ {a.word} · {a.score}{" "}
-                  {a.total !== undefined && " (cả bài " + a.total + ")"}
+                  · {a.mode} · {a.word} /{byWord(a.word)?.ipa}/ {a.score} · Cả
+                  bài {a.total}
                 </li>
               ))}
             </ol>
@@ -76,14 +66,10 @@ export function Progress({
         </>
       ) : (
         <p>
-          Em chưa hoàn thành lượt nào.{" "}
-          <Link to="/hoc/ipa/games">Bắt đầu luyện</Link>
+          Em chưa có điểm phát âm.{" "}
+          <Link to="/hoc/ipa/practice">Luyện nói AI</Link>
         </p>
       )}
-      <p>
-        Mức vững từ 80%, tính trung bình tối đa 5 lượt gần nhất mỗi âm, gồm trò
-        chơi và điểm âm khi nói. Máy lưu tối đa 500 lượt.
-      </p>
       <Chart history={history} />
     </>
   );

@@ -55,12 +55,6 @@ thái swap. Chi tiết tại [production resource budget](docs/operations/produc
   năng chạy được. Thay đổi kiến trúc, deployment hoặc nâng VPS phải báo chi phí,
   tác động và xin người dùng duyệt trước.
 
-Teacher Tools PDF: PoC local trên Windows ghi nhận Playwright/Chromium dùng khoảng
-**1.4 GiB RAM ở gần 300 DPI**, không phải benchmark Linux production. Không đưa
-browser-based PDF rendering vào API container `384m`. PDF **12.72 MB** không đồng
-nghĩa chỉ cần từng đó RAM để tạo file; phải đánh giá chất lượng in, quyền sử dụng
-tài liệu, bộ nhớ, thời gian và dung lượng trước khi chọn kiến trúc.
-
 ## 2. Source of truth
 
 Khi có mâu thuẫn về business hoặc API, ưu tiên:
@@ -107,24 +101,6 @@ Lịch sử thay đổi nằm trong Git, không ghi nhật ký task vào status.
 
 Không thay đổi các rule trên trong task UI hoặc maintenance.
 
-### PDF từ liên kết Google Drive Viewer — yêu cầu bắt buộc
-
-Trước bất kỳ task liên quan PDF/Drive, đọc
-[product contract](docs/product-spec/pdf-viewer-links.md). Mục tiêu người dùng
-là **dán link Viewer mở được ẩn danh → nhấn Tạo PDF → có PDF để in**;
-**PDF ảnh là kết quả đạt yêu cầu** (không cần OCR, searchable text hay vector).
-**Link cần đăng nhập Google tạm ngoài phạm vi v1**. File thuộc quyền người khác
-nhưng Viewer được phép tải phải được E2E, không được dùng chỉ file owned
-tải trực tiếp để tuyên bố DONE. Code Worker hiện tại chỉ tải trực tiếp là
-giới hạn implementation, không phải lý do thay đổi mục tiêu sản phẩm.
-Checkbox "Tôi có quyền tải xuống" hiện tại cần loại bỏ ở PR code riêng.
-
-Phân biệt Viewer role với `capabilities.canDownload`; không tự động
-scrape/chụp preview để vượt lệnh cấm download/copy/print của owner hoặc
-admin. Nếu bị hạn chế, báo rõ và yêu cầu file có quyền hợp lệ. Bất kỳ
-renderer được cho phép nào cũng phải chạy tách biệt trên Cloud Run sau
-review tài nguyên/bảo mật; không thêm Chromium vào VPS API 384 MB.
-
 ### Backend và database
 
 - Controller xử lý HTTP input/output, auth và status mapping.
@@ -142,9 +118,7 @@ review tài nguyên/bảo mật; không thêm Chromium vào VPS API 384 MB.
 - API call đặt trong `client/src/api/`; page không gọi `fetch` trực tiếp.
 - Internal navigation dùng React Router.
 - Mobile-first ở 360–430 px; không có page-level horizontal scroll.
-- Teacher Tools tại `/admin/tools` là giao diện giáo viên mặc định: đơn giản,
-  một cột khi thích hợp, nút dễ chạm. Không tự thêm dashboard, sidebar hoặc bottom
-  navigation vào Teacher Tools.
+- Khi legacy tắt, sau đăng nhập mở trang tài khoản gọn tại `/admin/account`.
 - Không dùng bảng rộng cho luồng mobile, không hiện raw enum, không để action giả.
 - Chỉ giao diện legacy khi `LEGACY_ADMIN_ENABLED = true` áp dụng bottom navigation
   5 mục, label không xuống dòng. Sticky action không che navigation hiện có và
@@ -282,18 +256,16 @@ quan không đổi. Không khởi động MySQL, Chrome hoặc hạ tầng ngoà
 
 Đối chiếu `client/src/config/featureAvailability.ts` và
 `docs/implementation/status.md` trước khi chọn suite. Hiện tại
-`LEGACY_ADMIN_ENABLED = false` và `VOCABULARY_GAMES_ENABLED = false`.
+`LEGACY_ADMIN_ENABLED = false`.
 
-- Ưu tiên regression liên quan của tính năng active: website công khai, Góc học,
-  Tủ sách, Teacher Tools, authentication/session/routing liên quan và backend/API
-  còn được các luồng active sử dụng.
+- Ưu tiên website, IPA, Tủ sách, auth/session và API nghiệp vụ bị ảnh hưởng.
 - Phân biệt **Disabled UI** (giao diện không cho truy cập), **Retained business
   logic** (backend và nghiệp vụ còn tồn tại, cần bảo vệ) và **Active regression**
   (kiểm tra hành vi đang phục vụ người dùng).
 - Không tự xóa source, unit test, integration test hoặc E2E chỉ vì module tạm ẩn.
   Unit/integration bảo vệ nghiệp vụ và dữ liệu cũ vẫn có giá trị; chạy khi thay
   đổi liên quan tác động tới chúng.
-- Không tự chạy toàn bộ E2E quản trị cũ cho mỗi thay đổi Teacher Tools. E2E màn
+- Không tự chạy toàn bộ E2E quản trị cũ cho mỗi thay đổi public. E2E màn
   bị ẩn nên thuộc nhóm legacy regression hoặc chạy có điều kiện theo feature flag.
 - E2E mặc định không được yêu cầu truy cập màn mà routing chủ động chuyển hướng,
   trừ khi có cơ chế test riêng hợp lệ. Test SKIP không chứng minh chức năng PASS.

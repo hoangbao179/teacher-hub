@@ -79,8 +79,8 @@ try {
     expectedAddress,
     "Cơ sở duy nhất",
     "Có nhận dạy tại nhà học sinh trong khu vực Huế.",
-    "Góc học",
-    "Học từ vựng miễn phí",
+    "Luyện phát âm",
+    "Bảng IPA và luyện nói AI",
     "Tủ sách",
     "Sách Tiếng Anh lớp 1–9",
     ...expectedTrustItems,
@@ -202,35 +202,35 @@ try {
   assert((await headerMarkResponse.text()).includes("sách mở và hoa hồng"), "Header mark must contain the new book-and-rose artwork");
   assert(await header.locator('img[src="/logo-covy.svg"]').count() === 0, "Stacked wordmark must not appear in the Header");
   assert(await page.getByTestId("header-home").count() === 0, "Redundant Home button remains in the Header");
-  assert(await header.getByRole("link", { name: "Góc học", exact: true }).count() === 0, "Learning link must stay out of the Homepage Header");
-  assert(await header.getByRole("link", { name: "Tủ sách", exact: true }).count() === 0, "Books link must stay out of the Homepage Header");
+  assert(await header.getByRole("link", { name: "Phát âm", exact: true }).count() === 1, "Learning link must be in the Homepage Header");
+  assert(await header.getByRole("link", { name: "Tủ sách", exact: true }).count() === 1, "Books link must be in the Homepage Header");
   assert(await header.getByRole("link", { name: "Liên hệ", exact: true }).isVisible(), "Mobile Contact link is missing");
-  assert(await header.getByRole("link", { name: "Công cụ", exact: true }).isVisible(), "Mobile Tools button is missing");
-  assert(await page.getByTestId("header-tools").count() === 1, "Tools link must exist only once in the Header");
-  assert(await page.getByTestId("header-tools").getAttribute("href") === "/tools", "Tools must link directly to the public route");
-  const toolsButton = page.getByTestId("header-tools");
-  const assertToolsColors = async (state) => {
-    const colors = await toolsButton.evaluate((element) => {
+  assert(await header.getByRole("link", { name: "Phát âm", exact: true }).isVisible(), "Mobile IPA button is missing");
+  assert(await page.getByTestId("header-learning").count() === 1, "IPA link must exist only once in the Header");
+  assert(await page.getByTestId("header-learning").getAttribute("href") === "/hoc", "IPA must link directly to the public route");
+  const ipaButton = page.getByTestId("header-learning");
+  const assertIPAColors = async (state) => {
+    const colors = await ipaButton.evaluate((element) => {
       const style = window.getComputedStyle(element);
       return { background: style.backgroundColor, text: style.color };
     });
-    assert(colors.background === "rgb(173, 89, 127)", `Tools background changes in ${state}`);
-    assert(colors.text === "rgb(255, 255, 255)", `Tools text changes in ${state}`);
+    assert(colors.background === "rgb(173, 89, 127)", `IPA background changes in ${state}`);
+    assert(colors.text === "rgb(255, 255, 255)", `IPA text changes in ${state}`);
   };
-  await assertToolsColors("default");
-  await toolsButton.hover();
+  await assertIPAColors("default");
+  await ipaButton.hover();
   await page.waitForTimeout(250);
-  await assertToolsColors("hover");
+  await assertIPAColors("hover");
   await page.mouse.down();
-  await assertToolsColors("active");
+  await assertIPAColors("active");
   await page.mouse.move(0, 0);
   await page.mouse.up();
   await page.getByTestId("header-contact").focus();
   await page.keyboard.press("Tab");
-  assert(await toolsButton.evaluate((element) => element.matches(":focus-visible")), "Tools keyboard focus is missing");
-  await assertToolsColors("keyboard focus");
-  const focusOutline = await toolsButton.evaluate((element) => window.getComputedStyle(element).outlineWidth);
-  assert(Number.parseFloat(focusOutline) >= 3, "Tools keyboard focus outline must remain visible");
+  assert(await ipaButton.evaluate((element) => element.matches(":focus-visible")), "IPA keyboard focus is missing");
+  await assertIPAColors("keyboard focus");
+  const focusOutline = await ipaButton.evaluate((element) => window.getComputedStyle(element).outlineWidth);
+  assert(Number.parseFloat(focusOutline) >= 3, "IPA keyboard focus outline must remain visible");
   assert(await page.getByTestId("header-logo").evaluate((image) => image.complete && image.naturalWidth > 0), "Header logo failed to load");
   for (const asset of ["/favicon.svg", "/logo-covy.svg"]) {
     const loaded = await page.evaluate(async (source) => {
@@ -241,16 +241,16 @@ try {
     }, asset);
     assert(loaded, `Brand SVG failed to decode: ${asset}`);
   }
-  await page.getByTestId("header-tools").click();
-  await page.waitForURL(`${origin}/tools`);
-  await page.getByTestId("public-tools-page").waitFor();
+  await page.getByTestId("header-learning").click();
+  await page.waitForURL(`${origin}/hoc`);
+  await page.getByTestId("ipa-home").waitFor();
   await page.reload({ waitUntil: "networkidle" });
-  await page.getByTestId("public-tools-page").waitFor();
-  assert(await page.getByRole("button", { name: "Đăng xuất" }).count() === 0, "Guest Tools shows logout");
-  assert((await page.title()).includes("Góc công cụ của cô Vy"), "Tools metadata is missing");
-  const toolsSource = await (await fetch(`${origin}/tools/index.html`)).text();
-  assert(toolsSource.includes('data-testid="public-tools-page"'), "Built Tools entry is missing; direct production requests would fail");
-  assert(!toolsSource.includes("public-home-structured-data"), "Tools retained Homepage JSON-LD");
+  await page.getByTestId("ipa-home").waitFor();
+  assert(await page.getByRole("button", { name: "Đăng xuất" }).count() === 0, "Guest IPA shows logout");
+  assert((await page.title()).includes("Luyện phát âm"), "IPA metadata is missing");
+  const ipaSource = await (await fetch(`${origin}/hoc/index.html`)).text();
+  assert(ipaSource.includes('data-testid="ipa-home"'), "Built IPA entry is missing; direct production requests would fail");
+  assert(!ipaSource.includes("public-home-structured-data"), "IPA retained Homepage JSON-LD");
   await page.getByRole("link", { name: "Trang chủ", exact: true }).click();
   await page.waitForURL(`${origin}/`);
   await page.getByTestId("homepage-hero-learning").waitFor();
@@ -392,7 +392,7 @@ try {
       const brand = document.querySelector('[data-testid="header-brand"]');
       const linkCandidates = [
         document.querySelector('[data-testid="header-contact"]'),
-        document.querySelector('[data-testid="header-tools"]'),
+        document.querySelector('[data-testid="header-learning"]'),
       ].filter(Boolean);
       const links = linkCandidates.filter((item) => item.getBoundingClientRect().width > 0);
       const items = [logo, brand, ...links].filter((item) => item && item.getBoundingClientRect().width > 0).map((item) => item.getBoundingClientRect());
@@ -432,15 +432,15 @@ try {
     assert(metrics.brandScrollWidth <= metrics.brandClientWidth, `Header brand is truncated at ${viewport.width}px`);
     assert(metrics.brandTextOverflow !== "ellipsis", `Header brand uses ellipsis at ${viewport.width}px`);
     assert(metrics.linkMetrics.every((link) => link.whiteSpace === "nowrap"), `Header link wraps at ${viewport.width}px`);
-    assert(metrics.linkColors[0] !== metrics.linkColors[1], `Tools button must remain distinct from Contact at ${viewport.width}px`);
+    assert(metrics.linkColors[0] !== metrics.linkColors[1], `IPA button must remain distinct from Contact at ${viewport.width}px`);
     assert(metrics.linkBackgroundColors[0] === "rgba(0, 0, 0, 0)", `Contact link has a background at ${viewport.width}px`);
-    assert(metrics.linkBackgroundColors[1] !== "rgba(0, 0, 0, 0)", `Tools button has no background at ${viewport.width}px`);
+    assert(metrics.linkBackgroundColors[1] !== "rgba(0, 0, 0, 0)", `IPA button has no background at ${viewport.width}px`);
     if (viewport.width <= 430) {
       assert(Math.abs(metrics.logoWidth - 28) <= 1, `Mobile header logo must be 28px at ${viewport.width}px`);
       assert(metrics.brandDisplay === "none", `Mobile header brand text remains at ${viewport.width}px`);
       assert(metrics.linkMetrics.every((link) => link.height >= 44), `Mobile header touch target is too short at ${viewport.width}px`);
       assert(await page.getByTestId("header-contact").isVisible(), `Mobile Contact link is missing at ${viewport.width}px`);
-      assert(await page.getByTestId("header-tools").isVisible(), `Mobile Tools button is missing at ${viewport.width}px`);
+      assert(await page.getByTestId("header-learning").isVisible(), `Mobile IPA button is missing at ${viewport.width}px`);
     } else {
       assert(Math.abs(metrics.logoWidth - 32) <= 1, `Header logo must remain 32px at ${viewport.width}px`);
       assert(metrics.brandDisplay !== "none", `Desktop header brand is hidden at ${viewport.width}px`);

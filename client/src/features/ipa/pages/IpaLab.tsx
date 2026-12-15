@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Link,
+  Navigate,
   Route,
   Routes,
   useLocation,
@@ -12,9 +13,7 @@ import {
   AutoStories,
   Headphones,
   Mic,
-  SportsEsports,
   Insights,
-  Replay,
 } from "@mui/icons-material";
 import { LearningShell } from "../../learning/components/LearningShell";
 
@@ -22,53 +21,39 @@ import { byWord, groups, sounds, type Sound } from "../content/catalog";
 import { Listen, Mascot, Mouth } from "../components/Visuals";
 import { speak } from "../audio/play";
 import { Practice } from "./Practice";
-import { Game } from "../games/Game";
 import { Progress } from "./Progress";
-import { load, save, mastery, weak } from "../storage/progress";
+import { load, save, mastery } from "../storage/progress";
 import type { Attempt } from "../types";
 import { Chart } from "../components/Chart";
 import "./lab.css";
 
 const root = "/hoc/ipa";
+
 const modes = [
-  ["chart", "Bảng IPA", "Khám phá 41 âm", AutoStories],
-  ["practice", "Luyện nói", "Thu âm và chấm thử", Mic],
-  ["listen", "Luyện nghe", "Phân biệt hai từ", Headphones],
-  ["games", "Trò chơi", "Thử sức 5 câu", SportsEsports],
-  ["review", "Ôn tập", "Luyện lại âm chưa chắc", Replay],
-  ["progress", "Tiến độ", "Xem kết quả của em", Insights],
+  ["chart", "Học bảng IPA", "41 âm Anh–Mỹ và khẩu hình", AutoStories],
+  ["practice", "Luyện nói AI", "Thu âm và nghe lại từng âm", Mic],
+  ["progress", "Tiến độ và ôn tập", "Xem điểm và luyện âm yếu", Insights],
 ] as const;
 
 function Home({ current, history }: { current: Sound; history: Attempt[] }) {
-  const learned = sounds.filter((s) => mastery(history, s) >= 80).length;
+  const practiced = sounds.filter((s) => mastery(history, s) >= 0).length;
   return (
     <>
-      <section className="banner">
+      <section className="banner" data-testid="ipa-home">
         <div>
-          <small>PRONUNCIATION LAB · ANH–MỸ</small>
+          <small>ANH–MỸ · 41 ÂM IPA</small>
           <h1>
-            Luyện phát âm
-            <br />
-            cùng cô Vy
+            <span style={{ whiteSpace: "nowrap" }}>Luyện phát âm</span>{" "}
+            <span style={{ whiteSpace: "nowrap" }}>cùng cô Vy</span>
           </h1>
-          <p>Nghe thật kỹ, thử nói và khám phá giọng của em.</p>
-          <Link className="primary" to={root + "/sound/" + current.word}>
-            Vào bài /{current.ipa}/ <ArrowForward />
-          </Link>
+          <p>
+            {practiced
+              ? "Đã luyện " + practiced + " / 41 âm trên thiết bị này."
+              : "Nghe mẫu, nhìn khẩu hình và thử nói theo."}
+          </p>
         </div>
         <Mascot />
       </section>
-      <div className="row spread">
-        <h2>Hành trình của em</h2>
-        <b>
-          {learned} / {sounds.length} âm vững
-        </b>
-      </div>
-      <progress
-        aria-label="Số âm đã vững"
-        value={learned}
-        max={sounds.length}
-      />
       <div className="tiles">
         {modes.map(([path, title, subtitle, Icon], i) => (
           <Link
@@ -85,17 +70,14 @@ function Home({ current, history }: { current: Sound; history: Attempt[] }) {
           </Link>
         ))}
       </div>
-      <h2>Lộ trình từ dễ đến khó</h2>
-      <div className="row">
-        {groups.map((name, i) => (
-          <Link
-            key={name}
-            to={root + "/sound/" + sounds.find((s) => s.index === i)?.word}
-          >
-            {i + 1}. {name}
+      {history.length > 0 && (
+        <div className="row">
+          <Link to={root + "/sound/" + current.word}>
+            Học tiếp /{current.ipa}/ · {current.word}
+            <ArrowForward />
           </Link>
-        ))}
-      </div>
+        </div>
+      )}
     </>
   );
 }
@@ -156,7 +138,6 @@ function Lesson({ remember }: { remember: (word: string) => void }) {
                     {w}
                   </button>
                 ))}
-                <Link to={root + "/listen?word=" + s.word}>Thử nghe</Link>
               </div>
             </>
           )}
@@ -190,6 +171,8 @@ export default function IpaLab() {
     window.speechSynthesis?.getVoices();
     return () => window.speechSynthesis?.cancel();
   }, [pathname]);
+  if (!/^\/hoc(?:\/ipa(?:\/.*)?)?\/?$/.test(pathname))
+    return <Navigate to="/hoc" replace />;
   const { history, last } = data;
   const current = byWord(query.get("word") ?? last) ?? sounds[0];
   const record = (attempt: Attempt) =>
@@ -198,16 +181,17 @@ export default function IpaLab() {
       history: [attempt, ...history].slice(0, 500),
     });
   const activity = { history, record, sound: current };
-  const review = weak(history);
   return (
     <LearningShell>
       <main className="lab">
-        <nav className="row">
-          <Link to="/hoc">Góc học</Link>
-          <Link to={root}>Phát âm</Link>
-          <Link to={root + "/chart"}>Bảng IPA</Link>
-          <Link to={root + "/progress"}>Tiến độ</Link>
-        </nav>
+        {!["/hoc", "/hoc/ipa"].includes(pathname.replace(/\/$/, "")) && (
+          <nav className="row">
+            <Link to="/hoc">Luyện phát âm</Link>
+            {pathname.includes("/sound/") && (
+              <Link to={root + "/chart"}>Bảng IPA</Link>
+            )}
+          </nav>
+        )}
         {unavailable && (
           <p role="alert">Không lưu được tiến độ trên thiết bị này.</p>
         )}
@@ -236,20 +220,15 @@ export default function IpaLab() {
             path="practice"
             element={<Practice key={current.word} {...activity} />}
           />
-          {["listen", "games", "review"].map((mode) => (
-            <Route
-              key={mode}
-              path={mode}
-              element={
-                <Game
-                  key={mode + query.toString()}
-                  mode={mode}
-                  {...activity}
-                  review={review}
-                />
-              }
-            />
-          ))}
+          <Route
+            path="review"
+            element={<Navigate to={root + "/progress"} replace />}
+          />
+          <Route path="games" element={<Navigate to="/hoc" replace />} />
+          <Route
+            path="listen"
+            element={<Navigate to={root + "/sound/" + current.word} replace />}
+          />
           <Route
             path="progress"
             element={
@@ -263,7 +242,7 @@ export default function IpaLab() {
             path="*"
             element={
               <p>
-                Không tìm thấy bài học. <Link to={root}>Về trang phát âm</Link>
+                Không tìm thấy bài học. <Link to="/hoc">Về trang phát âm</Link>
               </p>
             }
           />

@@ -2,9 +2,9 @@ import { sounds, byWord, type Sound } from "../content/catalog.ts";
 import type { Attempt } from "../types";
 const key = "covy.ipa.en-US.v1";
 type Progress = { last: string; history: Attempt[] };
-export function load(): Progress {
+export function parseProgress(raw: string): Progress {
   try {
-    const data = JSON.parse(localStorage.getItem(key) ?? "null");
+    const data = JSON.parse(raw);
     if (Array.isArray(data?.history))
       return {
         last: byWord(data.last)?.word ?? "",
@@ -13,15 +13,16 @@ export function load(): Progress {
             (a: Attempt) =>
               a &&
               byWord(a.word) &&
-              typeof a.mode === "string" &&
+              ["Nói · Từ", "Nói · Cụm từ", "Nói · Câu"].includes(a.mode) &&
               Number.isFinite(a.at) &&
               a.at >= 0 &&
               a.at <= Date.now() &&
               Number.isInteger(a.score) &&
               a.score >= 0 &&
               a.score <= 100 &&
-              (a.total === undefined ||
-                (Number.isInteger(a.total) && a.total >= 0 && a.total <= 100)),
+              Number.isInteger(a.total) &&
+              a.total >= 0 &&
+              a.total <= 100,
           )
           .slice(0, 500),
       };
@@ -29,6 +30,13 @@ export function load(): Progress {
     /* storage may be blocked */
   }
   return { last: "", history: [] };
+}
+export function load(): Progress {
+  try {
+    return parseProgress(localStorage.getItem(key) ?? "null");
+  } catch {
+    return { last: "", history: [] };
+  }
 }
 export function save(data: Progress) {
   try {
@@ -51,13 +59,4 @@ export function weak(history: Attempt[]) {
     .filter((a) => a.value >= 0 && a.value < 80)
     .sort((a, b) => a.value - b.value)
     .map((a) => a.s);
-}
-const day = (time: number) => Math.floor((time + 7 * 3600000) / 86400000);
-export function streak(history: Attempt[], now = Date.now()) {
-  const days = new Set(history.map((a) => day(a.at)));
-  let cursor = day(now);
-  if (!days.has(cursor)) cursor--;
-  let n = 0;
-  while (days.has(cursor--)) n++;
-  return n;
 }

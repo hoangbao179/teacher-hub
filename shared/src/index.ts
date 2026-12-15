@@ -1,8 +1,5 @@
 export * from "./contracts/common.js";
 export * from "./contracts/auth.js";
-export * from "./contracts/pdf.js";
-export * from "./pdf-limits.js";
-export * from "./pdf-pipeline.js";
 export * from "./contracts/classes.js";
 export * from "./contracts/combined-class-groups.js";
 export * from "./contracts/students.js";
@@ -13,12 +10,3 @@ export * from "./contracts/dashboard.js";
 export * from "./contracts/reports.js";
 export * from "./contracts/legacy-import.js";
 export * from "./contracts/google-sheets.js";
-export * from "./contracts/vocabulary.js";
-export * from "./contracts/assignments.js";
-export * from "./contracts/vocabulary-games.js";
-export * from "./contracts/vocabulary-results.js";
-export * from "./assignment-templates.js";
-export * from "./assignment-compatibility.js";
-export { assignmentActivitiesForTemplate } from "./assignment-templates.js";
-
-export * from "./pdf-filename.js";

@@ -71,5 +71,4 @@ appProperties rồi đưa file thử vào Trash. Không chạy trong CI và khô
   lại worker tiếp tục pending/retry, hoặc admin chọn **Đồng bộ lại**.
 - Mỗi event lesson cập nhật cả dòng lịch sử liên quan và dựng lại tab `Học phí` từ
   database, cùng cấu trúc từng buổi trong chu kỳ như file Excel tải xuống.
-- Kết quả ôn từ vựng được quản lý trong Teacher Hub và không tạo tab riêng trong Google
-  Sheet theo dõi học sinh. OPEN_LINK guest không tạo student sync.
+- Giữ tương thích sự kiện lịch sử. Không phát sinh bài tập từ vựng mới.

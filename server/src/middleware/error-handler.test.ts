@@ -18,7 +18,7 @@ test("unexpected MySQL errors log safe request context and return a request id",
   const request = {
     requestId: "request-1234",
     method: "PATCH",
-    path: "/api/vocabulary/assignments/1",
+    path: "/api/classes/1",
     body: { password: "must-not-log" },
     headers: { authorization: "Bearer must-not-log" },
   } as unknown as Request;
@@ -43,7 +43,7 @@ test("unexpected MySQL errors log safe request context and return a request id",
   });
   const logged = JSON.parse(lines[0]) as Record<string, unknown>;
   assert.equal(logged.method, "PATCH");
-  assert.equal(logged.path, "/api/vocabulary/assignments/1");
+  assert.equal(logged.path, "/api/classes/1");
   assert.equal(logged.mysqlCode, "ER_ROW_IS_REFERENCED_2");
   assert.equal(logged.errno, 1451);
   assert.equal(logged.sqlState, "23000");

@@ -1,5 +1,6 @@
 /* global process, document, window, console, performance */
 import { chromium } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { preview } from "vite";
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -11,6 +12,7 @@ const server = await preview({
 const origin = "http://127.0.0.1:5198";
 const clip = process.env.IPA_TEST_WAV;
 const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH,
   args: [
     "--use-fake-ui-for-media-stream",
     "--use-fake-device-for-media-stream",
@@ -21,6 +23,31 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage();
+  const config = readFileSync(
+    path.resolve(root, "../deploy/nginx.conf"),
+    "utf8",
+  );
+  const policies = [
+    ...config.matchAll(/add_header Content-Security-Policy "([^"]+)"/g),
+  ].map((m) => m[1]);
+  const workerPolicy = policies.find((p) => p.includes("wasm-unsafe-eval"));
+  assert.ok(workerPolicy);
+  const permission = config.match(/add_header Permissions-Policy "([^"]+)"/)[1];
+  await page.route(origin + "/**", async (route) => {
+    const request = route.request();
+    const worker = request.url().includes("/assets/worker-");
+    if (!worker && request.resourceType() !== "document")
+      return route.continue();
+    const response = await route.fetch();
+    return route.fulfill({
+      response,
+      headers: {
+        ...response.headers(),
+        "content-security-policy": worker ? workerPolicy : policies[0],
+        "permissions-policy": permission,
+      },
+    });
+  });
   await page.addInitScript(() => {
     const devices = window.navigator.mediaDevices;
     const get = devices.getUserMedia.bind(devices);
@@ -48,13 +75,11 @@ try {
       "/chart",
       "/sound/cat",
       "/practice",
-      "/games",
-      "/listen",
-      "/review",
+
       "/progress",
     ]) {
-      await page.goto(origin + "/hoc/ipa" + section);
-      await page.locator(".lab nav").waitFor();
+      await page.goto(origin + (section ? "/hoc/ipa" + section : "/hoc"));
+      await page.locator(".lab h1").waitFor();
       await page.evaluate(() => document.fonts.ready);
       assert.ok(
         await page.evaluate(
@@ -74,7 +99,7 @@ try {
           animations: "disabled",
           path: path.resolve(
             root,
-            "../.artifacts/ipa/poc/" +
+            "../.artifacts/simplify/review/" +
               width +
               (section.replaceAll("/", "-") || "-home") +
               ".png",
@@ -84,14 +109,38 @@ try {
   }
   await page.goto(origin + "/hoc/ipa/sound/unknown");
   await page.getByText(/Không tìm thấy âm/).waitFor();
+  for (const path of ["/hoc/ipa", "/hoc/ipa/games", "/hoc/lop-1/old/quiz"]) {
+    await page.goto(origin + path);
+    await page.getByTestId("ipa-home").waitFor();
+    assert.equal(await page.locator(".tiles a").count(), 3);
+  }
+  await page.evaluate(() =>
+    window.localStorage.setItem(
+      "covy.ipa.en-US.v1",
+      JSON.stringify({
+        history: [
+          {
+            word: "cat",
+            mode: "Nói · Từ",
+            total: 90,
+            score: 50,
+            at: Date.now(),
+          },
+          { word: "cat", mode: "Nghe", score: 100, at: Date.now() },
+        ],
+      }),
+    ),
+  );
   await page.goto(origin + "/hoc/ipa/review");
-  await page.locator(".studio .row button").first().click();
-  await button("Câu tiếp").click();
+  await page.waitForURL(origin + "/hoc/ipa/progress");
+  await page.getByText(/50\/100/).waitFor();
+  await page.getByRole("link", { name: "Luyện nói", exact: true }).click();
+  await page.waitForURL(origin + "/hoc/ipa/practice?word=cat");
   await page.goto(origin + "/hoc/ipa/progress");
   await page.locator("details").waitFor();
   page.once("dialog", (d) => d.accept());
   await button("Xóa tiến độ").click();
-  await page.getByText(/chưa hoàn thành/).waitFor();
+  await page.getByText(/chưa có điểm/).waitFor();
   await page.goto(origin + "/hoc/ipa/practice?word=cat");
   await button("Bắt đầu thu").click();
   await page.locator(".live").waitFor();
@@ -151,8 +200,14 @@ try {
     await page.getByText(/Lượt trước/).waitFor();
   }
   await page.locator(".lab nav a").first().click();
-  await page.getByRole("link", { name: /Luyện phát âm cùng cô Vy/ }).waitFor();
+  await page.getByTestId("ipa-home").waitFor();
   assert.equal(page.workers().length, 0);
+  await page.getByTestId("header-contact").click();
+  await page.locator("#contact").waitFor();
+  await page.waitForFunction(() => {
+    const rect = document.getElementById("contact")?.getBoundingClientRect();
+    return rect && rect.top < window.innerHeight && rect.bottom > 0;
+  });
   await page.goto(origin + "/hoc/ipa/practice");
   await page.evaluate(() => {
     window.navigator.mediaDevices.getUserMedia = () =>

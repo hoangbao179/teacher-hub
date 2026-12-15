@@ -2,13 +2,8 @@ import { CssBaseline, ThemeProvider } from "@mui/material";
 import { renderToString } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { HomePage } from "./pages/HomePage";
-import { PublicToolsPage } from "./pages/PublicToolsPage";
-export { publicToolsMetadata } from "./content/publicTools";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import IpaLab from "./features/ipa/pages/IpaLab";
-import { LearningHubPage } from "./features/learning/pages/LearningHubPage";
-import { LearningLevelPage } from "./features/learning/pages/LearningLevelPage";
-import { LearningUnitPage } from "./features/learning/pages/LearningUnitPage";
 import { learningRouteMetadata, stableLearningPathnames } from "./features/learning/seo/learningMetadata";
 import { BookLibraryPage } from "./features/books/pages/BookLibraryPage";
 import { BookPreviewPage } from "./features/books/pages/BookPreviewPage";
@@ -38,10 +33,6 @@ export function renderNotFoundPage() {
   );
 }
 
-export function renderPublicToolsPage() {
-  return renderToString(<ThemeProvider theme={theme}><CssBaseline /><MemoryRouter initialEntries={["/tools"]}><PublicToolsPage /></MemoryRouter></ThemeProvider>);
-}
-
 export const stableLearningRoutes = [
   ...stableLearningPathnames,
 ].map((pathname) => ({ pathname, metadata: learningRouteMetadata(pathname) }));
@@ -55,16 +46,13 @@ export function renderLearningRoute(pathname: string) {
       <MemoryRouter initialEntries={[pathname]}>
         <Routes>
           <Route path="/hoc/ipa/*" element={<IpaLab />} />
-          <Route path="/hoc" element={<LearningHubPage />} />
-          <Route path="/hoc/:levelSlug" element={<LearningLevelPage />} />
-          <Route path="/hoc/:levelSlug/:unitSlug" element={<LearningUnitPage />} />
+          <Route path="/hoc/*" element={<IpaLab />} />
         </Routes>
       </MemoryRouter>
     </ThemeProvider>,
   );
 }
 
-export function renderLearningHubPage() { return renderLearningRoute("/hoc"); }
 
 export function renderBookRoute(pathname: string) {
   return renderToString(

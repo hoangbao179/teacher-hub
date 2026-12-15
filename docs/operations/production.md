@@ -1,17 +1,12 @@
 # Production deployment
 
-Hệ thống PDF có [runbook riêng](cloud-run-pdf-worker.md): Cloud Run deployment
-Worker/Gateway do operator thực hiện riêng; pipeline VPS lấy readiness chỉ đọc,
-kiểm schema/Gateway/recovery rồi quản lý cờ runtime. Không đưa Chromium hoặc xử
-lý PDF nặng vào API. Trạng thái live theo [status](../implementation/status.md).
+Trước khi phát hành bản tinh gọn, kiểm kê và chờ xử lý xong tác vụ cũ theo [kế hoạch ngừng dịch vụ](../changes/2026-12/PRODUCT-SIMPLIFICATION.md). Không xóa tài nguyên tự động.
 
 Production chạy trên một VPS Ubuntu bằng bốn container: Caddy → Web/Nginx → API →
 MySQL. GitHub Actions kiểm tra source, build hai image, đẩy lên GHCR, sinh runtime
 `.env` từ GitHub Repository Secrets rồi SSH vào VPS để chạy script triển khai. VPS
 không cần source, Node.js hoặc npm; mỗi lần deploy chỉ nhận `.env` mới,
-`docker-compose.deploy.yml`, `Caddyfile` và các deployment/recovery helper. Thông tin
-Cloud readiness không bí mật cũng được chuyển theo SHA; credential/approval PDF
-hiện có được giữ tại VPS.
+`docker-compose.deploy.yml`, `Caddyfile`, `deploy-env.sh` và `deploy-production.sh`.
 
 ## Production VPS capacity and resource budget
 
@@ -42,19 +37,10 @@ proxy hop. Keep API and Web ports unpublished as in Compose; only Caddy exposes
 untrusted ingress directly into Web/API. Changing topology requires reviewing
 this boundary and its regression tests first.
 
-Giới hạn PDF public theo IP: session 60 request/giờ; submit và retry dùng chung
-60 request/giờ. Quota owner bền vững áp dụng độc lập; v2 mặc định/tối đa 20 job/giờ
-và 3 active, operator có thể hạ. Bộ đếm IP process-local reset khi API restart,
-không phải quota phân tán. Xem [đặc tả](../features/pdf-job-api.md).
 The proxy regression uses two HTTP proxy hops, independent client socket IPs and
 spoofed headers; real deployed ingress still needs an operator smoke before activation.
 
-Roll out the matching Caddyfile, Web image/Nginx config and API together through
-the existing reviewed deployment process. Before PDF activation, verify two
-external client IPs retain separate quotas and a forged incoming XFF cannot
-change either identity. Rollback restores the matching proxy/API revision;
-keep PDF disabled and preserve all PDF tables/history. No topology, port,
-container resource limit or VPS size change is required by this fix.
+Verify client IP forwarding and roll back the matching proxy and API revision together.
 
 ### Container constraints
 
@@ -117,14 +103,6 @@ Không tự điều chỉnh retention hoặc disk threshold; không dùng
   tính năng chạy được. Thay đổi kiến trúc, deployment hoặc nâng VPS phải báo chi
   phí, tác động và xin người dùng duyệt trước.
 
-Với **Teacher Tools PDF**, PoC local do chủ dự án cung cấp ghi nhận
-Playwright/Chromium có thể dùng khoảng **1.4 GiB RAM ở gần 300 DPI trên Windows**.
-Đây là quan sát local, không phải benchmark Linux production hoặc số đo của VPS.
-Không đưa browser-based PDF rendering vào API container `384m`. File PDF
-**12.72 MB** không có nghĩa chỉ cần 12.72 MB RAM để tạo ra file. Phải đánh giá
-chất lượng in, quyền sử dụng tài liệu, bộ nhớ, thời gian và dung lượng trước khi
-chọn kiến trúc.
-
 ### Operational monitoring
 
 Các lệnh chỉ đọc sau dành cho operator chạy trên host khi cần đo thực trạng;
@@ -161,19 +139,15 @@ Tạo environment `production`. Tạo các Repository Secrets bắt buộc sau:
 - `PROD_SSH_PRIVATE_KEY`
 - `PROD_SSH_KNOWN_HOSTS`
 
-Ba feature flag sau cũng bắt buộc và chỉ nhận `true` hoặc `false` (không phân biệt hoa
-thường):
+Hai cờ dưới đây bắt buộc, nhận `true` hoặc `false`.
 
 - `GOOGLE_DRIVE_ENABLED`
 - `GOOGLE_SHEET_SYNC_ENABLED`
-- `ARASAAC_ENABLED`
-- `PIXABAY_ENABLED`
 
 Khi `GOOGLE_DRIVE_ENABLED=true`, phải có thêm `GOOGLE_DRIVE_CLIENT_ID`,
 `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_DRIVE_REFRESH_TOKEN` và
 `GOOGLE_DRIVE_ROOT_FOLDER_ID`. `GOOGLE_SHEET_SYNC_ENABLED=true` yêu cầu Google Drive
-cũng được bật. `ARASAAC_ENABLED=true` không cần API key. Khi
-`PIXABAY_ENABLED=true`, phải có `PIXABAY_API_KEY`.
+cũng được bật.
 
 `REPORT_VIETINBANK_ACCOUNT_NUMBER` là optional và sẽ được ghi rỗng vào runtime `.env`
 nếu không khai báo. `VITE_GOOGLE_MAPS_EMBED_API_KEY` chỉ dùng làm build arg của Web
@@ -247,10 +221,6 @@ Repository Secrets ở mỗi lần deploy:
   chỉ đặt trong runtime `.env`, không commit giá trị thật.
 - Google runtime (khi bật V16C): `GOOGLE_DRIVE_ENABLED` và OAuth/root-folder values
   theo `docs/operations/google-drive.md`.
-- Vocabulary V20 mặc định dùng `ARASAAC_ENABLED=true`; Pixabay chỉ cần
-  `PIXABAY_ENABLED` và `PIXABAY_API_KEY` khi bật nguồn ảnh thật. Đường dẫn media
-  `/app/data/vocabulary-media` được cố định trong Compose. Key chỉ ở runtime server;
-  không đưa vào Web image.
 
 Workflow đọc `IMAGE_TAG` cũ trên VPS và ghi tag đó vào file env mới. File `.env.next`
 phải qua kiểm tra đủ key bắt buộc, giá trị bắt buộc không rỗng, boolean hợp lệ và tag
@@ -268,52 +238,10 @@ healthcheck, database và JWT. Không đặt text Homepage hoặc đường dẫ
 OAuth secret/refresh token Google chỉ nằm trong GitHub Repository Secrets và file runtime
 mode `600`, không đưa vào image, build args, GitHub Variables hoặc log deploy.
 
-## Vocabulary media V20 (IMPLEMENTED)
-
-V20B phải cập nhật Compose bằng đúng mount sau trước khi feature được enable:
-
-```yaml
-services:
-  api:
-    volumes:
-      - vocabulary-media:/app/data/vocabulary-media
-
-volumes:
-  vocabulary-media:
-```
-
-Đây là named volume production, không thay bằng `/tmp`, thư mục trong image hoặc
-bind mount không được backup. API phải fail startup khi provider bật nhưng
-`PIXABAY_API_KEY` thiếu khi Pixabay được bật, hoặc media root không writable.
-ARASAAC không cần key; từng provider có thể tắt bằng config mà vocabulary set dùng
-emoji/local asset vẫn hoạt động.
-
-Theo dõi riêng dung lượng, inode và tốc độ tăng của `vocabulary-media`. Cảnh báo
-trước khi filesystem đạt 80%, không tự xóa media còn được vocabulary item hoặc
-assignment snapshot tham chiếu. Media ID immutable; deploy/rollback image không
-được ghi đè bytes của media cũ.
-
-Với database mới hoàn toàn, tạo admin một lần sau deploy bằng biến môi trường tạm, không
-lưu `BOOTSTRAP_ADMIN_PASSWORD` trong GitHub Repository Secrets dùng cho deploy, runtime
-`.env` hoặc shell history. Workflow không tự chạy bootstrap admin:
-
-```bash
-cd /opt/teacher-hub
-read -r -s -p 'Admin password: ' BOOTSTRAP_ADMIN_PASSWORD
-printf '\n'
-export BOOTSTRAP_ADMIN_PASSWORD
-docker compose --env-file .env -f docker-compose.deploy.yml run --rm \
-  -e BOOTSTRAP_ADMIN_PASSWORD api node dist/db/bootstrap-admin.js
-unset BOOTSTRAP_ADMIN_PASSWORD
-```
-
 ## Luồng CI, deploy và rollback
 
 Mỗi push và pull request chạy bốn job độc lập: `quality` (`check:ci`, không cần MySQL),
-`integration`, `e2e-smoke` và `schedule-regression`. Smoke giữ các luồng public Homepage,
-đăng nhập, API/UI cơ bản, mobile navigation và vocabulary media. Schedule regression
-giữ rollover nửa đêm, Calendar mobile và một flow schedule/backend thật trên database
-`teacher_hub_test`; artifact chỉ upload khi lỗi và job có timeout 20 phút. Push mới trên
+`integration`, `e2e-smoke` và `schedule-regression`. Smoke kiểm tra trang chủ, IPA, sách và đăng nhập. Suite lịch tùy trạng thái giao diện legacy. Push
 cùng branch hủy CI cũ chưa hoàn tất. Full integration + toàn bộ E2E chạy qua workflow
 `full-regression` khi chọn **Run workflow** trong GitHub Actions; không chạy tự động
 hằng đêm. Workflow này không deploy.
@@ -325,18 +253,13 @@ Push vào `main` chỉ gọi production deploy sau khi cả bốn job bắt bu�
 2. job `deploy` chờ đủ hai image;
 3. đọc `IMAGE_TAG` cũ, sinh runtime env từ Repository Secrets, copy thành `.env.next`,
    xác thực nội dung, đặt mode `600`; script chỉ thay `/opt/teacher-hub/.env` sau
-   khi lấy lock và snapshot cấu hình cũ. Copy Compose, Caddyfile, các deployment/
-   recovery helper qua SSH host key đã pin;
+   khi lấy lock và snapshot cấu hình cũ. Copy Compose, Caddyfile và script qua SSH host key đã pin;
 4. gọi script với SHA mới; script khóa deploy bằng `flock`, dọn các application SHA cũ
    nhưng giữ image active, kiểm tra disk/inode headroom, snapshot env, ghi SHA mới an
    toàn và khởi động/kiểm tra MySQL;
-5. tạo và kiểm tra backup nén trước migration; sau khi V20 enable, recovery set
-   bắt buộc gồm cả MySQL và `vocabulary-media` theo tài liệu backup;
+5. tạo và kiểm tra backup nén trước migration;
 6. pull đúng SHA, chạy `node dist/db/migrate.js` đúng một lần bằng one-off API container;
-7. restart stack, kiểm tra health container và public `/ready`; PDF v2 còn phải
-   vượt [Cloud/schema/Gateway/recovery gates](cloud-run-pdf-worker.md#chuỗi-cicd-thực-tế)
-   trước khi cập nhật ba cờ runtime và recreate riêng API, reload Nginx, kiểm tra
-   capabilities public. Workflow tự dispatch bước Cloud audit theo WIF hiện có;
+7. restart stack, kiểm tra health container và public `/ready`;
 8. sau readiness, giữ backup pre-migration 14 ngày; với mỗi repository API/Web chỉ giữ
    SHA vừa deploy và SHA active ngay trước đó để rollback, rồi prune dangling image.
 
@@ -379,10 +302,3 @@ terminal chia sẻ.
 Chỉ Caddy publish TCP 80/443 và UDP 443. MySQL, API và Web không publish port. Nginx
 trong Web tiếp tục là điểm proxy duy nhất cho `/api`, `/health` và `/ready`; Caddy chỉ
 terminate HTTPS và chuyển toàn bộ request sang Web nên không tạo vòng proxy.
-
-## Tích hợp PDF trên VPS
-
-Cấu hình host-owned read-only hỗ trợ IAM+HMAC hoặc public-HMAC được duyệt riêng.
-Readiness cloud, schema, Gateway và recovery systemd là gate của pipeline; không
-suy deploy thành công từ việc copy unit hoặc push image. Chi tiết và rollback giữ
-job/output v2 ở [runbook PDF](cloud-run-pdf-worker.md). Không tăng tài nguyên VPS.

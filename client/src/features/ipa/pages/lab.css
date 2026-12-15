@@ -1,6 +1,7 @@
 .lab {
   max-width: 1060px;
-  margin: auto;
+  margin: 0 auto;
+  width: 100%;
   padding: 18px clamp(14px, 4vw, 36px) 64px;
   color: #312855;
   line-height: 1.6;
@@ -98,30 +99,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(20px, 4vw, 48px);
+  padding: clamp(18px, 3vw, 30px);
   position: relative;
   margin-bottom: 28px;
 }
 .lab .banner h1 {
   margin: 0.36em 0;
   color: #412975;
-  font-size: clamp(30px, 4.6vw, 54px);
+  font-size: clamp(24px, 3.6vw, 38px);
   line-height: 1.13;
 }
 .lab .banner p {
-  max-width: 32ch;
+  max-width: 48ch;
+  margin: 0;
 }
 .lab .mascot {
-  width: 34%;
-  max-width: 280px;
+  width: 24%;
+  max-width: 132px;
   animation: ipa-arrive 0.4s ease-out;
-}
-.lab progress {
-  width: 100%;
-  height: 13px;
-  accent-color: #7653ce;
-  display: block;
-  margin: 0 0 22px;
 }
 .lab .grid,
 .lab .tiles,
@@ -218,12 +213,13 @@
   width: 200px;
   max-width: 100%;
   display: block;
-  margin: auto;
+  margin: 0 auto;
 }
 .lab .studio {
   text-align: center;
   max-width: 730px;
-  margin: auto;
+  margin: 0 auto;
+  width: 100%;
 }
 .lab .studio .row {
   justify-content: center;
@@ -263,18 +259,6 @@
   border-radius: 50%;
   font-size: 30px;
 }
-.lab .bars {
-  height: 110px;
-  display: flex;
-  gap: 6px;
-  align-items: end;
-}
-.lab .bars i {
-  flex: 1;
-  background: #8364cf;
-  border-radius: 6px;
-  min-height: 3px;
-}
 @keyframes ipa-arrive {
   from {
     opacity: 0.4;
@@ -295,18 +279,14 @@
     padding: 4px 8px;
     font-size: 12px;
   }
-  .lab .mascot {
-    position: absolute;
-    right: 5px;
-    bottom: 15px;
-    width: 29%;
+  .lab .banner h1 {
+    text-wrap: pretty;
   }
   .lab .banner p {
-    max-width: 69%;
     font-size: 14px;
   }
-  .lab .banner small {
-    font-size: 11px;
+  .lab .mascot {
+    flex-shrink: 0;
   }
   .lab nav a {
     font-size: 12px;
@@ -331,4 +311,23 @@
     transition: none !important;
     transform: none !important;
   }
+}
+
+.lab details {
+  margin: 18px 0;
+}
+.lab summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 700;
+}
+.lab .tiles .tile {
+  gap: 10px;
+  padding: 16px;
+}
+.lab .tile strong {
+  line-height: 1.3;
+}
+.lab .tile svg {
+  flex-shrink: 0;
 }

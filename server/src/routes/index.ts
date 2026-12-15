@@ -1,186 +1,18 @@
-import { Router, urlencoded } from "express";
-import { publicPdfController } from "../public-pdf-container";
+import { Router } from "express";
 import { controllers } from "../container";
 import { requireAuth } from "../middleware/auth";
 import { asyncHandler } from "../utils/async-handler";
 import { loginRateLimit } from "../middleware/login-rate-limit";
 import { uploadLegacyWorkbook } from "../middleware/legacy-import-upload";
-import { fixedWindowRateLimit } from "../middleware/fixed-window-rate-limit";
-import { uploadVocabularyImage } from "../middleware/vocabulary-image-upload";
-
-const vocabularySearchRateLimit = fixedWindowRateLimit({
-  limit: 60,
-  windowMs: 60_000,
-  code: "VOCABULARY_SEARCH_RATE_LIMITED",
-  key: (req) => String(req.auth?.id ?? req.ip ?? req.socket.remoteAddress ?? "unknown"),
-});
-const vocabularyImportRateLimit = fixedWindowRateLimit({
-  limit: 12,
-  windowMs: 60_000,
-  code: "VOCABULARY_IMPORT_RATE_LIMITED",
-});
-const publicGameResolveRateLimit = fixedWindowRateLimit({
-  limit: 60,
-  windowMs: 60_000,
-  code: "PUBLIC_GAME_RATE_LIMITED",
-});
-const publicGameAccessRateLimit = fixedWindowRateLimit({
-  limit: 20,
-  windowMs: 10 * 60_000,
-  code: "PUBLIC_GAME_RATE_LIMITED",
-});
-const publicGameAnswerRateLimit = fixedWindowRateLimit({
-  limit: 120,
-  windowMs: 60_000,
-  code: "PUBLIC_GAME_RATE_LIMITED",
-  key: (req) => `${req.ip ?? req.socket.remoteAddress ?? "unknown"}:${req.params.sessionToken ?? ""}`,
-});
-
-export function createRouter(publicPdf = publicPdfController): Router {
+export function createRouter(): Router {
   const router = Router();
   router.get("/health", controllers.health.health);
   router.get("/ready", asyncHandler(controllers.health.ready));
   router.post("/api/auth/login", loginRateLimit, asyncHandler(controllers.auth.login));
   router.get("/api/auth/me", requireAuth, asyncHandler(controllers.auth.me));
   router.post("/api/auth/logout", requireAuth, asyncHandler(controllers.auth.logout));
-  router.get(
-    "/api/public/vocabulary-media/:mediaId",
-    asyncHandler(controllers.vocabularyMedia.serve),
-  );
-  router.get(
-    "/api/public/learning-assignments/:publicCode",
-    publicGameResolveRateLimit,
-    asyncHandler(controllers.vocabularyGames.summary),
-  );
-  router.post(
-    "/api/public/learning-assignments/:publicCode/access",
-    publicGameAccessRateLimit,
-    asyncHandler(controllers.vocabularyGames.access),
-  );
-  router.post(
-    "/api/public/learning-assignments/:publicCode/attempts",
-    publicGameAccessRateLimit,
-    asyncHandler(controllers.vocabularyGames.start),
-  );
-  router.get(
-    "/api/public/learning-attempts/:sessionToken",
-    publicGameAnswerRateLimit,
-    asyncHandler(controllers.vocabularyGames.attempt),
-  );
-  router.post(
-    "/api/public/learning-attempts/:sessionToken/replay",
-    publicGameAccessRateLimit,
-    asyncHandler(controllers.vocabularyGames.replay),
-  );
-  router.post(
-    "/api/public/learning-attempts/:sessionToken/answers",
-    publicGameAnswerRateLimit,
-    asyncHandler(controllers.vocabularyGames.answer),
-  );
-  router.post(
-    "/api/public/learning-attempts/:sessionToken/complete",
-    publicGameAnswerRateLimit,
-    asyncHandler(controllers.vocabularyGames.complete),
-  );
-
-  // IP abuse guard, with headroom for session refreshes and idempotent replays.
-  // The transactional per-owner quota remains authoritative for actual job creations.
-  const guestSubmitLimit=fixedWindowRateLimit({limit:60,windowMs:3600000,code:"PDF_RATE_LIMITED"});
-  const guestSessionLimit=fixedWindowRateLimit({limit:60,windowMs:3600000,code:"PDF_RATE_LIMITED"});
-  router.get("/api/public/pdf/capabilities",asyncHandler(publicPdf.capabilities));
-  router.post("/api/public/pdf/session",guestSessionLimit,asyncHandler(publicPdf.session));
-  router.get("/api/public/pdf/batches",asyncHandler(publicPdf.list));
-  router.get("/api/public/pdf/batches/:id",asyncHandler(publicPdf.detail));
-  router.post("/api/public/pdf/batches",guestSubmitLimit,asyncHandler(publicPdf.create));
-  router.post("/api/public/pdf/jobs/:id/retry",guestSubmitLimit,asyncHandler(publicPdf.retry));
-  router.post("/api/public/pdf/jobs/:id/download-ticket",asyncHandler(publicPdf.ticket));
-  router.post("/api/public/pdf/jobs/:id/download",urlencoded({extended:false,limit:'1kb',parameterLimit:1}),asyncHandler(publicPdf.download));
   router.use("/api", requireAuth);
-  router.use("/api/pdf", asyncHandler(controllers.pdf.guard));
-  router.get("/api/pdf/capabilities", asyncHandler(controllers.pdf.capabilities));
-  router.post("/api/pdf/batches", asyncHandler(controllers.pdf.create));
-  router.get("/api/pdf/batches", asyncHandler(controllers.pdf.list));
-  router.get("/api/pdf/batches/:id", asyncHandler(controllers.pdf.detail));
-  router.post("/api/pdf/jobs/:id/retry", asyncHandler(controllers.pdf.retry));
-  router.post("/api/pdf/jobs/:id/download-ticket", asyncHandler(controllers.pdf.ticket));
-  router.post("/api/pdf/jobs/:id/download", asyncHandler(controllers.pdf.download));
   router.get("/api/dashboard", asyncHandler(controllers.dashboard.get));
-  router.get("/api/vocabulary/topics", asyncHandler(controllers.vocabulary.listTopics));
-  router.get("/api/vocabulary/topics/:slug", asyncHandler(controllers.vocabulary.topicDetail));
-  router.post("/api/vocabulary/topic-suggestions", asyncHandler(controllers.vocabulary.suggest));
-  router.get("/api/vocabulary/media/status", asyncHandler(controllers.vocabularyMedia.status));
-  router.get(
-    "/api/vocabulary/media/search",
-    vocabularySearchRateLimit,
-    asyncHandler(controllers.vocabularyMedia.search),
-  );
-  router.post(
-    "/api/vocabulary/media/import",
-    vocabularyImportRateLimit,
-    asyncHandler(controllers.vocabularyMedia.import),
-  );
-  router.post(
-    "/api/vocabulary/media/upload",
-    vocabularyImportRateLimit,
-    uploadVocabularyImage,
-    asyncHandler(controllers.vocabularyMedia.upload),
-  );
-  router.get("/api/vocabulary/media/metrics", asyncHandler(controllers.vocabularyMedia.metrics));
-  router.post("/api/vocabulary/media/reconcile", asyncHandler(controllers.vocabularyMedia.reconcile));
-  router.get("/api/vocabulary/assignments", asyncHandler(controllers.assignments.list));
-  router.post("/api/vocabulary/assignments", asyncHandler(controllers.assignments.create));
-  router.get("/api/vocabulary/assignments/:id", asyncHandler(controllers.assignments.detail));
-  router.patch("/api/vocabulary/assignments/:id", asyncHandler(controllers.assignments.update));
-  router.get("/api/vocabulary/assignments/:id/preview", asyncHandler(controllers.assignments.preview));
-  router.post("/api/vocabulary/assignments/:id/publish", asyncHandler(controllers.assignments.publish));
-  router.post("/api/vocabulary/assignments/:id/close", asyncHandler(controllers.assignments.close));
-  router.post("/api/vocabulary/assignments/:id/duplicate", asyncHandler(controllers.assignments.duplicate));
-  router.patch("/api/vocabulary/assignments/:id/due-date", asyncHandler(controllers.assignments.dueDate));
-  router.get("/api/vocabulary/assignments/:id/recipients", asyncHandler(controllers.assignments.recipients));
-  router.get(
-    "/api/vocabulary/assignments/:id/results/summary",
-    asyncHandler(controllers.vocabularyResults.summary),
-  );
-  router.get(
-    "/api/vocabulary/assignments/:id/results/recipients",
-    asyncHandler(controllers.vocabularyResults.recipients),
-  );
-  router.get(
-    "/api/vocabulary/assignments/:id/results/vocabulary",
-    asyncHandler(controllers.vocabularyResults.vocabulary),
-  );
-  router.get(
-    "/api/vocabulary/assignments/:id/results/recipients/:recipientId",
-    asyncHandler(controllers.vocabularyResults.recipient),
-  );
-  router.post(
-    "/api/vocabulary/assignments/:id/review-draft",
-    asyncHandler(controllers.vocabularyResults.reviewDraft),
-  );
-  router.post(
-    "/api/vocabulary/assignments/:id/recipients/regenerate-access",
-    asyncHandler(controllers.assignments.regenerateAccess),
-  );
-  router.post(
-    "/api/vocabulary/assignments/:id/recipients/revoke-access",
-    asyncHandler(controllers.assignments.revokeAccess),
-  );
-  router.get("/api/vocabulary/sets", asyncHandler(controllers.vocabulary.listSets));
-  router.post("/api/vocabulary/sets", asyncHandler(controllers.vocabulary.createSet));
-  router.post(
-    "/api/vocabulary/sets/import-public-unit",
-    asyncHandler(controllers.vocabulary.importPublicUnit),
-  );
-  router.get("/api/vocabulary/sets/:id", asyncHandler(controllers.vocabulary.setDetail));
-  router.patch("/api/vocabulary/sets/:id", asyncHandler(controllers.vocabulary.updateSet));
-  router.post(
-    "/api/vocabulary/sets/:id/duplicate",
-    asyncHandler(controllers.vocabulary.duplicateSet),
-  );
-  router.post(
-    "/api/vocabulary/sets/:id/archive",
-    asyncHandler(controllers.vocabulary.archiveSet),
-  );
   router.get("/api/classes", asyncHandler(controllers.classes.list));
   router.post("/api/classes", asyncHandler(controllers.classes.create));
   router.get("/api/classes/:id", asyncHandler(controllers.classes.detail));

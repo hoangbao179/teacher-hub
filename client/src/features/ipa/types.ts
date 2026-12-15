@@ -2,7 +2,7 @@ import type { Sound } from "./content/catalog";
 export type Attempt = {
   word: string;
   score: number;
-  total?: number;
+  total: number;
   mode: string;
   at: number;
 };

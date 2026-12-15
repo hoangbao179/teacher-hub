@@ -6,9 +6,7 @@ import {
   Payments,
   Logout,
   School,
-  Translate,
   AccountCircle,
-  MenuBook,
 } from "@mui/icons-material";
 import {
   AppBar,
@@ -22,7 +20,7 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  ListSubheader,
+
   Stack,
   Toolbar,
   Typography,
@@ -77,7 +75,7 @@ export function AdminLayout() {
     );
   const current = directIndex >= 0 ? directIndex
     : /^\/admin\/(reconciliation|busy-slots|lessons)/.test(location.pathname) ? 1
-      : /^\/admin\/(vocabulary|assignments|account)/.test(location.pathname) ? -1 : 0;
+      : /^\/admin\/account/.test(location.pathname) ? -1 : 0;
   const desktopCurrent = desktopNav.findIndex(([path]) =>
     path === "/admin" ? location.pathname === "/admin" : location.pathname.startsWith(path),
   );
@@ -116,10 +114,6 @@ export function AdminLayout() {
           </IconButton>
           <Menu id="admin-account-menu" anchorEl={accountAnchor} open={Boolean(accountAnchor)} onClose={closeAccountMenu} slotProps={{ paper: { sx: { minWidth: 230, mt: 0.75 } } }}>
             <MenuItem onClick={() => openAccountRoute("/admin/account")}><AccountCircle fontSize="small" sx={{ mr: 1.25 }} /><ListItemText>Tài khoản</ListItemText></MenuItem>
-            <Divider />
-            <ListSubheader disableSticky sx={{ lineHeight: "32px", color: "text.secondary", bgcolor: "transparent" }}>Công cụ học tập</ListSubheader>
-            <MenuItem onClick={() => openAccountRoute("/admin/vocabulary")}><Translate fontSize="small" sx={{ mr: 1.25 }} /><ListItemText>Kho từ vựng</ListItemText></MenuItem>
-            <MenuItem onClick={() => openAccountRoute("/admin/assignments")}><MenuBook fontSize="small" sx={{ mr: 1.25 }} /><ListItemText>Bài tập từ vựng</ListItemText></MenuItem>
             <Divider />
             <MenuItem onClick={logout}><Logout fontSize="small" sx={{ mr: 1.25 }} /><ListItemText>Đăng xuất</ListItemText></MenuItem>
           </Menu>

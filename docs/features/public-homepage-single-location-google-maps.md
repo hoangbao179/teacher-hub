@@ -17,7 +17,7 @@ Source đã có:
 
 - Hero và ảnh cô Vy responsive;
 - Giới thiệu, kinh nghiệm và chứng chỉ;
-- Góc học miễn phí;
+- Luyện phát âm miễn phí;
 - Ba chương trình học;
 - Phương pháp giảng dạy;
 - Section địa điểm nhưng đang trình bày `Học tại địa chỉ lớp` và `Học tại nhà học sinh` như hai cột ngang nhau;
