@@ -33,6 +33,7 @@ const LessonWizardPage = lazy(() => import("./pages/LessonWizardPage").then((mod
 const ClassFormPage = lazy(() => import("./pages/ClassFormPage").then((module) => ({ default: module.ClassFormPage })));
 const StudentFormPage = lazy(() => import("./pages/StudentFormPage").then((module) => ({ default: module.StudentFormPage })));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((module) => ({ default: module.NotFoundPage })));
+const IpaLab = lazy(() => import("./features/ipa/pages/IpaLab"));
 const LearningHubPage = lazy(() => import("./features/learning/pages/LearningHubPage").then((module) => ({ default: module.LearningHubPage })));
 const LearningLevelPage = lazy(() => import("./features/learning/pages/LearningLevelPage").then((module) => ({ default: module.LearningLevelPage })));
 const LearningUnitPage = lazy(() => import("./features/learning/pages/LearningUnitPage").then((module) => ({ default: module.LearningUnitPage })));
@@ -80,6 +81,7 @@ export function App() {
       <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/tools" element={<PublicToolsPage />} />
+      <Route path="/hoc/ipa/*" element={<IpaLab />} />
       <Route path="/hoc" element={<LearningHubPage />} />
       <Route path="/hoc/:levelSlug" element={<LearningLevelPage />} />
       <Route path="/hoc/:levelSlug/:unitSlug" element={<LearningUnitPage />} />

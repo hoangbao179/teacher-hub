@@ -56,6 +56,14 @@ export function LearningHubPage() {
         </Box>
 
         <Container maxWidth="lg" sx={{ py: { xs: 4, sm: 5, md: 6 } }}>
+          <Card variant="outlined" sx={{ mb: 4, bgcolor: "#f2edff", borderColor: "#d9caff", borderRadius: "24px" }}>
+            <CardActionArea component={Link} to="/hoc/ipa" sx={{ display: "flex", gap: 2, p: 2.5, color: "#50378e" }}>
+              <Headphones fontSize="large" />
+              <Box sx={{ flex: 1 }}><Typography component="h2" sx={{ fontWeight: 800 }}>Luyện phát âm cùng cô Vy</Typography>
+                <Typography variant="body2">Khám phá bảng IPA Anh–Mỹ, luyện nghe và thử giọng.</Typography></Box>
+              <ArrowForward />
+            </CardActionArea>
+          </Card>
           <Box component="section" aria-labelledby="levels-heading">
             <Stack sx={{ alignItems: "center", textAlign: "center" }}>
               <Typography id="levels-heading" component="h2" sx={{ fontSize: { xs: 22, sm: 27 }, fontWeight: 800 }}>Chọn cấp độ phù hợp với con</Typography>

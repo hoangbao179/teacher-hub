@@ -104,8 +104,9 @@ try {
   assert(await hubHeading.isVisible(), "Homepage CTA did not open /hoc");
   assert(await page.getByTestId("header-learning").getAttribute("aria-current") === "page", "Learning header section is not active");
   assert(await page.getByTestId("header-books").getAttribute("href") === "/sach", "Learning header cannot switch to books");
-  assert(await page.getByTestId("header-admin").getAttribute("href") === "/admin/login", "Learning header has no Admin text route");
-  assert((await page.getByTestId("header-admin").innerText()).trim() === "Quản trị", "Learning header must show Admin as text");
+  assert(await page.getByTestId("header-tools").getAttribute("href") === "/tools", "Learning header must link to public tools");
+  assert((await page.getByTestId("header-tools").innerText()).trim() === "Công cụ", "Learning header must show Tools as text");
+  assert(await page.getByRole("link", { name: /Luyện phát âm cùng cô Vy/ }).getAttribute("href") === "/hoc/ipa", "Missing IPA entry");
   assert(apiRequests.length === 0, `Learning flow called Admin API: ${apiRequests.join(", ")}`);
 
   const levelGroups = page.locator('[data-testid^="level-group-"]');

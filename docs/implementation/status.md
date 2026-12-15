@@ -81,6 +81,8 @@ hiện hành của hệ thống. Lịch sử milestone, command và evidence t�
 
 ### DEVELOPING
 
+- **[Pronunciation Lab](../features/public-ipa-learning.md)** tại `/hoc/ipa` cho phép học 41 âm Anh–Mỹ, nghe, chơi và ôn theo tiến độ cục bộ. Chấm từ, cụm và câu bằng Worker trên thiết bị là tính năng thử nghiệm. Âm rời chỉ thu và nghe lại. Không gửi bản thu cho API.
+
 - **PDF từ link Viewer — DEVELOPING, chưa nghiệm thu:**
   Tên nguồn tùy chọn đi từ direct Content-Disposition/Viewer title qua checkpoint,
   result và MySQL (migration 0030) đến lịch sử/download UTF-8; thiếu tên fallback

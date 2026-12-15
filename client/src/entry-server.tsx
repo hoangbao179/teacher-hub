@@ -5,6 +5,7 @@ import { HomePage } from "./pages/HomePage";
 import { PublicToolsPage } from "./pages/PublicToolsPage";
 export { publicToolsMetadata } from "./content/publicTools";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import IpaLab from "./features/ipa/pages/IpaLab";
 import { LearningHubPage } from "./features/learning/pages/LearningHubPage";
 import { LearningLevelPage } from "./features/learning/pages/LearningLevelPage";
 import { LearningUnitPage } from "./features/learning/pages/LearningUnitPage";
@@ -53,6 +54,7 @@ export function renderLearningRoute(pathname: string) {
       <CssBaseline />
       <MemoryRouter initialEntries={[pathname]}>
         <Routes>
+          <Route path="/hoc/ipa/*" element={<IpaLab />} />
           <Route path="/hoc" element={<LearningHubPage />} />
           <Route path="/hoc/:levelSlug" element={<LearningLevelPage />} />
           <Route path="/hoc/:levelSlug/:unitSlug" element={<LearningUnitPage />} />

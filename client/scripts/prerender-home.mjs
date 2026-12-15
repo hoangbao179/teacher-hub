@@ -29,8 +29,11 @@ const toolsDocument = document
 await fs.mkdir(path.join(clientRoot, "dist", "tools"), { recursive: true });
 await fs.writeFile(path.join(clientRoot, "dist", "tools", "index.html"), toolsDocument, "utf8");
 
+const ipaStyle = (await fs.readdir(path.join(clientRoot, "dist/assets"))).find(file => /^IpaLab-.*\.css$/.test(file));
+if (!ipaStyle) throw new Error("Missing IPA stylesheet");
 for (const { pathname, metadata } of stableLearningRoutes) {
   const learningDocument = document
+    .replace("</head>", pathname.startsWith("/hoc/ipa") ? `<link rel="stylesheet" href="/assets/${ipaStyle}" /></head>` : "</head>")
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${metadata.description}" />`)
     .replace(/<meta name="robots"[^>]*>/, `<meta name="robots" content="${metadata.robots}" />`)
     .replace(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${metadata.title}" />`)
