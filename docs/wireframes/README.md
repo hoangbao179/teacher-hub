@@ -46,5 +46,4 @@ Feature planned dùng bộ wireframe 22–26:
 - `26-vocabulary-assignment-results-responsive.png`.
 
 Ghi chú workflow và responsive nằm tại
-[`vocabulary-assignments.md`](vocabulary-assignments.md). Business rule nằm tại
-[`../features/vocabulary-assignments-and-games.md`](../features/vocabulary-assignments-and-games.md).
+[`vocabulary-assignments.md`](vocabulary-assignments.md). Các ảnh này chỉ còn giá trị lịch sử.

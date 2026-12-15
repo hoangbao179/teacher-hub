@@ -1,7 +1,4 @@
-import { loadApprovedPdfGateway } from './services/pdf-gateway-bootstrap';
 import { AuthController } from "./controllers/auth.controller";
-import { PdfController } from './controllers/pdf.controller';
-import { createPdfRuntime } from './services/pdf-runtime';
 import { ClassController } from "./controllers/class.controller";
 import { CombinedClassGroupController } from "./controllers/combined-class-group.controller";
 import { DashboardController } from "./controllers/dashboard.controller";
@@ -41,26 +38,6 @@ import { config } from "./config/config";
 import { FakeGoogleSheetProvider } from "./integrations/google/fake-google-sheet.provider";
 import { GoogleSheetSyncRepository } from "./repositories/google-sheet-sync.repository";
 import { GoogleSheetSyncWorker } from "./workers/google-sheet-sync.worker";
-import { VocabularyController } from "./controllers/vocabulary.controller";
-import { VocabularyRepository } from "./repositories/vocabulary.repository";
-import { VocabularyService } from "./services/vocabulary.service";
-import { VocabularyMediaController } from "./controllers/vocabulary-media.controller";
-import { VocabularyMediaRepository } from "./repositories/vocabulary-media.repository";
-import { VocabularyMediaService } from "./services/vocabulary-media.service";
-import { PixabayImageSearchProvider } from "./integrations/images/pixabay-image-search.provider";
-import { ArasaacImageSearchProvider } from "./integrations/images/arasaac-image-search.provider";
-import { StaticImageProviderRegistry } from "./integrations/images/image-search.provider";
-import { AssignmentController } from "./controllers/assignment.controller";
-import { AssignmentRepository } from "./repositories/assignment.repository";
-import { AssignmentService } from "./services/assignment.service";
-import { PublicAssetMaterializer } from "./services/public-asset-materializer";
-import { VocabularyMediaStorage } from "./services/vocabulary-media-storage";
-import { VocabularyGameController } from "./controllers/vocabulary-game.controller";
-import { VocabularyGameRepository } from "./repositories/vocabulary-game.repository";
-import { VocabularyGameService } from "./services/vocabulary-game.service";
-import { VocabularyResultsController } from "./controllers/vocabulary-results.controller";
-import { VocabularyResultsRepository } from "./repositories/vocabulary-results.repository";
-import { VocabularyResultsService } from "./services/vocabulary-results.service";
 
 const users = new UserRepository();
 const classes = new ClassRepository();
@@ -71,11 +48,6 @@ const tuition = new TuitionRepository();
 const schedules = new ScheduleRepository();
 const enrollments = new EnrollmentRepository();
 const studentReports = new StudentReportRepository();
-const vocabulary = new VocabularyRepository();
-const vocabularyMedia = new VocabularyMediaRepository();
-const assignments = new AssignmentRepository();
-const vocabularyGames = new VocabularyGameRepository();
-const vocabularyResults = new VocabularyResultsRepository();
 
 const authService = new AuthService(users);
 const classService = new ClassService(classes);
@@ -92,34 +64,6 @@ const studentReportService = new StudentReportService(
   config.studentReport.vietinBankAccountNumber,
 );
 const legacyImportService = new LegacyImportService(studentService, classService);
-const vocabularyService = new VocabularyService(vocabulary);
-const vocabularyImageProviderList = [
-  ...(config.vocabularyMedia.arasaacEnabled
-    ? [new ArasaacImageSearchProvider(fetch, config.vocabularyMedia.timeoutMs)]
-    : []),
-  ...(config.vocabularyMedia.pixabayEnabled
-    ? [new PixabayImageSearchProvider(config.vocabularyMedia.pixabayApiKey)]
-    : []),
-];
-const vocabularyImageProviders = new StaticImageProviderRegistry(
-  vocabularyImageProviderList,
-);
-export const vocabularyMediaService = new VocabularyMediaService(
-  vocabularyMedia,
-  vocabularyImageProviders,
-  config.vocabularyMedia,
-);
-const assignmentService = new AssignmentService(
-  assignments,
-  config.publicAppOrigin,
-  new PublicAssetMaterializer(
-    config.publicLearningAssetPath,
-    vocabularyMedia,
-    new VocabularyMediaStorage(config.vocabularyMedia.storagePath),
-  ),
-);
-const vocabularyGameService = new VocabularyGameService(vocabularyGames, assignments);
-const vocabularyResultsService = new VocabularyResultsService(vocabularyResults, assignments);
 const studentGoogleSheets = new StudentGoogleSheetRepository();
 function createGoogleSheetProvider() {
   if (!config.googleDrive.enabled) return null;
@@ -149,7 +93,6 @@ export const googleSheetSyncWorker = new GoogleSheetSyncWorker(
 );
 
 export const controllers = {
-  pdf: new PdfController(createPdfRuntime(loadApprovedPdfGateway())),
   health: new HealthController(),
   auth: new AuthController(authService),
   classes: new ClassController(classService, lessonService),
@@ -163,9 +106,4 @@ export const controllers = {
   studentReports: new StudentReportController(studentReportService),
   legacyImports: new LegacyImportController(legacyImportService),
   studentGoogleSheets: new StudentGoogleSheetController(studentGoogleSheetService),
-  vocabulary: new VocabularyController(vocabularyService),
-  vocabularyMedia: new VocabularyMediaController(vocabularyMediaService),
-  assignments: new AssignmentController(assignmentService),
-  vocabularyGames: new VocabularyGameController(vocabularyGameService),
-  vocabularyResults: new VocabularyResultsController(vocabularyResultsService),
 };

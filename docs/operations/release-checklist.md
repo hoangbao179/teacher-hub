@@ -25,7 +25,6 @@ phải lặp lại cho release/environment hiện tại.
 - [ ] Docker images đúng full commit SHA; MySQL/API/Web/Caddy healthy; local API/Web
   chỉ còn SHA hiện tại và tối đa một SHA rollback.
 - [ ] HTTPS, firewall, persistent volumes, log rotation và retention đã xác minh.
-- [ ] Với vocabulary media: recovery set gồm cả MySQL và `vocabulary-media`.
 - [ ] Query plan, RAM/IO/disk và tốc độ tăng volume đã đo trên dữ liệu đại diện.
 - [ ] Known limitations và remaining risks được owner chấp nhận.
 

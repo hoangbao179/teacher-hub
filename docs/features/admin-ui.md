@@ -32,11 +32,9 @@ và gate `npm run check:full` đã PASS. Chi tiết triển khai và khác biệ
   và bottom navigation năm mục tiếp tục hoạt động. Sidebar và bottom navigation
   cùng chỉ có Hôm nay, Lịch, Lớp học, Học phí và Học sinh.
 - Menu tài khoản trên top bar mở được bằng chuột hoặc bàn phím, xếp Tài khoản trước,
-  tiếp theo là nhóm Công cụ học tập gồm Kho từ vựng/Bài tập từ vựng, cuối cùng là
+  cuối cùng là
   Đăng xuất. Các route phụ không nằm trong navigation cấp 1.
-- AccountPage chỉ hiển thị tên, username, trạng thái đăng nhập và đăng xuất đang
-  hoạt động. Card cài đặt là thông báo không tương tác; không dựng action giả cho
-  đổi mật khẩu hoặc thông tin tài khoản chưa triển khai.
+- Trang tài khoản hiển thị tên, username, trạng thái đăng nhập, Trang chủ và Đăng xuất.
 
 ## Phân cấp màu và minh họa
 

@@ -50,34 +50,13 @@ chỉ là đường dẫn tương thích đã ignore, không phải nguồn tài
 
 ## Tài liệu đang có hiệu lực
 
-- [`product-spec/pdf-viewer-links.md`](product-spec/pdf-viewer-links.md):
-  mục tiêu PDF Google Drive **Viewer**; phân biệt yêu cầu với giới hạn
-  Worker đang chạy, phương án kỹ thuật hợp lệ và acceptance matrix. Agent
-  không được xác nhận hoàn thành chỉ nhờ E2E file tải trực tiếp.
+- [Luyện phát âm Anh–Mỹ](features/public-ipa-learning.md) tại `/hoc`.
 
 - [`architecture/dependency-policy.md`](architecture/dependency-policy.md): Node,
   npm và dependency-upgrade rules.
 - [`features/student-parent-tracking.md`](features/student-parent-tracking.md):
   legacy Excel và Google Drive/Sheets.
-- [`features/vocabulary-assignments-and-games.md`](features/vocabulary-assignments-and-games.md):
-  vocabulary catalog, media, assignment, game và result.
 - [`design/admin-ui-visual-refresh.md`](design/admin-ui-visual-refresh.md): visual
   target đã duyệt cho Admin Dashboard.
 
 Khi sửa feature quan trọng, cập nhật feature doc và shared contract trong cùng PR.
-
-## Bộ tài liệu PDF
-
-Bắt đầu từ [tổng quan và sơ đồ PDF](features/pdf-worker.md), rồi chọn:
-
-- [Yêu cầu sản phẩm và quyền nguồn](product-spec/pdf-viewer-links.md).
-- [Đặc tả API, dữ liệu và vòng đời job](features/pdf-job-api.md).
-- [Contract Worker v1](api/pdf-worker-v1.md) và [v2](api/pdf-worker-v2.md).
-- [Triển khai/vận hành, readiness, chi phí và rollback](operations/cloud-run-pdf-worker.md).
-- [Quyết định định danh producer](decisions/ADR-pdf-producer-identity.md).
-- [Thử nghiệm chất lượng/tài nguyên và giới hạn bằng chứng](features/pdf-quality-poc.md).
-
-[Trạng thái hiện hành](implementation/status.md) công bố riêng mức hoàn thiện và
-phần production chưa xác minh. Các report cũ đã hợp nhất không còn là runbook;
-[bản kiểm toán](changes/2026-10/pdf-documentation-audit.md) giữ danh mục quyết định
-và rủi ro cần xử lý riêng, Git history giữ chi tiết triển khai từng đợt.

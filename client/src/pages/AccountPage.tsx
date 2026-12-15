@@ -1,9 +1,8 @@
-import { AccountCircleOutlined, CheckCircleOutlined, Logout } from "@mui/icons-material";
+import { CheckCircleOutlined, Logout } from "@mui/icons-material";
 import { Box, Button, Card, CardContent, Stack, Typography } from "@mui/material";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import { uiTokens } from "../theme";
 
 export function AccountPage() {
   const auth = useAuth();
@@ -20,7 +19,7 @@ export function AccountPage() {
   }
 
   return (
-    <Stack spacing={{ xs: 1.5, md: 2 }} data-testid="account-page" sx={{ width: "100%", maxWidth: 680, mx: "auto", minWidth: 0, overflowX: "clip" }}>
+    <Stack spacing={{ xs: 1.5, md: 2 }} data-testid="account-page" sx={{ width: "100%", maxWidth: 680, p: 2, mx: "auto", minWidth: 0, overflowX: "clip" }}>
       <Box>
         <Typography component="h1" variant="h5">Tài khoản</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>Thông tin đăng nhập của cô Vy.</Typography>
@@ -44,21 +43,13 @@ export function AccountPage() {
             </Box>
           </Stack>
 
+          <Button component={Link} to="/" fullWidth sx={{ minHeight: 44 }}>Trang chủ</Button>
           <Button fullWidth variant="outlined" startIcon={<Logout />} disabled={loggingOut} onClick={() => void logout()} sx={{ minHeight: 44 }}>
             {loggingOut ? "Đang đăng xuất…" : "Đăng xuất"}
           </Button>
         </Stack></CardContent>
       </Card>
 
-      <Card component="section" variant="outlined" sx={{ bgcolor: uiTokens.colors.subtleSurface }}>
-        <CardContent><Stack direction="row" spacing={1.25} sx={{ alignItems: "flex-start" }}>
-          <AccountCircleOutlined aria-hidden="true" color="primary" sx={{ mt: 0.1, flexShrink: 0 }} />
-          <Box>
-            <Typography component="h2" variant="subtitle1">Cài đặt tài khoản đang được hoàn thiện</Typography>
-            <Typography variant="body2" color="text.secondary">Đổi mật khẩu và cập nhật thông tin tài khoản sẽ được bổ sung sau.</Typography>
-          </Box>
-        </Stack></CardContent>
-      </Card>
     </Stack>
   );
 }

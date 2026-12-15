@@ -3,8 +3,6 @@ import { useLocation } from "react-router-dom";
 import { publicHomeContent, publicHomeStructuredData } from "../content/publicHome";
 import { learningRouteMetadata } from "../features/learning/seo/learningMetadata";
 import { bookRouteMetadata } from "../features/books/seo/bookMetadata";
-import { VOCABULARY_GAMES_ENABLED } from "../config/featureAvailability";
-import { publicToolsMetadata } from "../content/publicTools";
 
 function setMeta(name: string, value: string, property = false) {
   const attribute = property ? "property" : "name";
@@ -45,20 +43,6 @@ export function RouteMetadata() {
       return;
     }
 
-    if (pathname === "/tools" || pathname === "/tools/") {
-      const metadata = publicToolsMetadata;
-      document.title = metadata.title;
-      setMeta("description", metadata.description);
-      setMeta("robots", metadata.robots);
-      setCanonical(metadata.canonical);
-      setMeta("og:title", metadata.title, true);
-      setMeta("og:description", metadata.description, true);
-      setMeta("og:url", metadata.canonical, true);
-      setMeta("og:type", "website", true);
-      structuredData?.remove();
-      return;
-    }
-
     if (pathname === "/hoc" || pathname.startsWith("/hoc/")) {
       const metadata = learningRouteMetadata(pathname);
       document.title = metadata.title;
@@ -83,20 +67,6 @@ export function RouteMetadata() {
       setMeta("og:description", metadata.description, true);
       setMeta("og:url", metadata.canonical ?? `${publicHomeContent.siteUrl}${pathname}`, true);
       setMeta("og:type", "website", true);
-      structuredData?.remove();
-      return;
-    }
-
-    if (pathname.startsWith("/play/")) {
-      document.title = VOCABULARY_GAMES_ENABLED
-        ? `Bài tập từ vựng | ${publicHomeContent.brandName}`
-        : `Trò chơi đang được hoàn thiện | ${publicHomeContent.brandName}`;
-      setMeta("description", VOCABULARY_GAMES_ENABLED
-        ? "Không gian chơi từ vựng riêng dành cho học sinh của lớp cô Vy."
-        : "Con có thể tiếp tục học từ vựng ở Góc học cùng cô Vy.");
-      setMeta("robots", "noindex,nofollow,noarchive");
-      setMeta("referrer", "no-referrer");
-      setCanonical(undefined);
       structuredData?.remove();
       return;
     }

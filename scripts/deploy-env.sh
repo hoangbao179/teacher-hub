@@ -20,8 +20,6 @@ deploy_validate_env_file() {
     JWT_SECRET
     GOOGLE_DRIVE_ENABLED
     GOOGLE_SHEET_SYNC_ENABLED
-    ARASAAC_ENABLED
-    PIXABAY_ENABLED
   )
 
   if [[ ! -s "$env_file" ]]; then
@@ -57,7 +55,7 @@ deploy_validate_env_file() {
     return 1
   fi
 
-  for required_key in GOOGLE_DRIVE_ENABLED GOOGLE_SHEET_SYNC_ENABLED ARASAAC_ENABLED PIXABAY_ENABLED; do
+  for required_key in GOOGLE_DRIVE_ENABLED GOOGLE_SHEET_SYNC_ENABLED; do
     value="$(deploy_read_env_value "$env_file" "$required_key")" || return 1
     if [[ "$value" != "true" && "$value" != "false" ]]; then
       echo "Deployment env value must be true or false: $required_key"

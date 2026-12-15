@@ -100,19 +100,10 @@ jobs:
     timeout-minutes: 35
     permissions:
       contents: read
-      actions: write
     steps:
       - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.source_sha }}
-      - name: Dispatch and await WIF-approved PDF Cloud readiness
-        uses: actions/github-script@v8
-        env:
-          PDF_SOURCE_SHA: ${{ inputs.source_sha }}
-        with:
-          script: await require('./scripts/dispatch-pdf-v2-readiness.cjs')(github, context, core);
-      - name: Extract nonsecret Cloud readiness evidence
-        run: unzip -p "$RUNNER_TEMP/pdf-v2-readiness.zip" pdf-v2-readiness.json > "$RUNNER_TEMP/pdf-v2-readiness.json"
       - name: Copy deployment files and deploy
         shell: bash
         env:
@@ -127,9 +118,6 @@ jobs:
           GOOGLE_DRIVE_REFRESH_TOKEN: ${{ secrets.GOOGLE_DRIVE_REFRESH_TOKEN }}
           GOOGLE_DRIVE_ROOT_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_ROOT_FOLDER_ID }}
           GOOGLE_SHEET_SYNC_ENABLED: ${{ secrets.GOOGLE_SHEET_SYNC_ENABLED }}
-          ARASAAC_ENABLED: "true"
-          PIXABAY_ENABLED: ${{ secrets.PIXABAY_ENABLED }}
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           REPORT_VIETINBANK_ACCOUNT_NUMBER: ${{ secrets.REPORT_VIETINBANK_ACCOUNT_NUMBER }}
           PROD_HOST: ${{ secrets.PROD_HOST }}
           PROD_PORT: ${{ secrets.PROD_PORT }}
@@ -161,7 +149,7 @@ jobs:
             exit 1
           fi
 
-          boolean_names=(GOOGLE_DRIVE_ENABLED GOOGLE_SHEET_SYNC_ENABLED ARASAAC_ENABLED PIXABAY_ENABLED)
+          boolean_names=(GOOGLE_DRIVE_ENABLED GOOGLE_SHEET_SYNC_ENABLED)
           for boolean_name in "${boolean_names[@]}"; do
             normalized_value="${!boolean_name,,}"
             if [[ "$normalized_value" != "true" && "$normalized_value" != "false" ]]; then
@@ -179,9 +167,6 @@ jobs:
               GOOGLE_DRIVE_REFRESH_TOKEN
               GOOGLE_DRIVE_ROOT_FOLDER_ID
             )
-          fi
-          if [[ "$PIXABAY_ENABLED" == "true" ]]; then
-            conditional_required_names+=(PIXABAY_API_KEY)
           fi
           missing_conditional=0
           for required_name in "${conditional_required_names[@]}"; do
@@ -218,9 +203,6 @@ jobs:
             GOOGLE_DRIVE_REFRESH_TOKEN
             GOOGLE_DRIVE_ROOT_FOLDER_ID
             GOOGLE_SHEET_SYNC_ENABLED
-            ARASAAC_ENABLED
-            PIXABAY_ENABLED
-            PIXABAY_API_KEY
             REPORT_VIETINBANK_ACCOUNT_NUMBER
           )
           for runtime_name in "${runtime_names[@]}"; do
@@ -270,10 +252,6 @@ jobs:
             "GOOGLE_DRIVE_REFRESH_TOKEN=$GOOGLE_DRIVE_REFRESH_TOKEN" \
             "GOOGLE_DRIVE_ROOT_FOLDER_ID=$GOOGLE_DRIVE_ROOT_FOLDER_ID" \
             "GOOGLE_SHEET_SYNC_ENABLED=$GOOGLE_SHEET_SYNC_ENABLED" \
-            "ARASAAC_ENABLED=$ARASAAC_ENABLED" \
-            "PIXABAY_ENABLED=$PIXABAY_ENABLED" \
-            "PIXABAY_API_KEY=$PIXABAY_API_KEY" \
-            "PUBLIC_APP_ORIGIN=https://tienganhcovy.com" \
             "REPORT_VIETINBANK_ACCOUNT_NUMBER=$REPORT_VIETINBANK_ACCOUNT_NUMBER" \
             > "$production_env"
 
@@ -285,8 +263,6 @@ jobs:
             -o StrictHostKeyChecking=yes \
             -o "UserKnownHostsFile=$known_hosts_file" \
             docker-compose.deploy.yml Caddyfile scripts/deploy-production.sh scripts/deploy-env.sh \
-            scripts/pdf-recovery.sh scripts/teacher-pdf-recovery.service scripts/teacher-pdf-recovery.timer \
-            scripts/pdf-v2-deploy.sh "$RUNNER_TEMP/pdf-v2-readiness.json" \
             "$PROD_USER@$PROD_HOST:/opt/teacher-hub/"
           ssh "${ssh_options[@]}" "$PROD_USER@$PROD_HOST" \
             'install -m 600 /dev/null /opt/teacher-hub/.env.next'

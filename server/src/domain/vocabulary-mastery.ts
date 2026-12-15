@@ -1,7 +1,16 @@
-import type {
-  VocabularyMasteryEvidence,
-  VocabularyMasteryStatus,
-} from "@teacher/shared";
+// Retained for historical Google Sheets snapshots only.
+type VocabularyMasteryStatus = "MASTERED" | "LEARNING" | "NEEDS_REVIEW" | "NOT_SEEN";
+interface VocabularyMasteryEvidence {
+  gradedExposures: number;
+  correctFirstTry: number;
+  correctAfterRetry: number;
+  reviewCorrect: number;
+  finalCorrect: number;
+  abandonedExposures: number;
+  firstTryPercent: number | null;
+  finalCorrectPercent: number | null;
+  reason: string;
+}
 
 export const VOCABULARY_MASTERY_POLICY = Object.freeze({
   version: "V20E_1",

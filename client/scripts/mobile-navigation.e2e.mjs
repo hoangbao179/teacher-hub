@@ -311,12 +311,11 @@ try {
   await page.getByRole("heading", { level: 1, name: "Xin chào, cô Vy 👋" }).waitFor();
 
   await page.getByTestId("account-menu-button").click();
-  for (const label of ["Kho từ vựng", "Bài tập từ vựng", "Tài khoản", "Đăng xuất"]) {
+  for (const label of ["Tài khoản", "Đăng xuất"]) {
     assert(await page.getByRole("menuitem", { name: label, exact: true }).isVisible(), `Account menu is missing ${label}`);
   }
   const accountMenuItems = await page.getByRole("menuitem").allTextContents();
-  assert(JSON.stringify(accountMenuItems) === JSON.stringify(["Tài khoản", "Kho từ vựng", "Bài tập từ vựng", "Đăng xuất"]), `Unexpected account menu order: ${accountMenuItems.join(" | ")}`);
-  assert(await page.getByText("Công cụ học tập", { exact: true }).isVisible(), "Account menu is missing the learning-tools group");
+  assert(JSON.stringify(accountMenuItems) === JSON.stringify(["Tài khoản", "Đăng xuất"]), `Unexpected account menu order: ${accountMenuItems.join(" | ")}`);
   await page.waitForTimeout(250);
   if (artifactPolicy.mode === "review") await page.screenshot({ path: path.join(artifactDir, "account-menu-390x844.png"), fullPage: false });
   await page.getByRole("menuitem", { name: "Tài khoản", exact: true }).click();
@@ -327,7 +326,6 @@ try {
   await accountPage.getByText("Tên đăng nhập: covy", { exact: true }).waitFor();
   await accountPage.getByText("Đang đăng nhập", { exact: true }).waitFor();
   await accountPage.getByRole("button", { name: "Đăng xuất", exact: true }).waitFor();
-  await accountPage.getByText("Cài đặt tài khoản đang được hoàn thiện", { exact: true }).waitFor();
   const accountText = await accountPage.innerText();
   assert(!accountText.includes("Bản xem trước") && !accountText.includes("Sắp mở") && !accountText.includes("ẩn khỏi điều hướng"), "Account page still exposes prototype copy");
   assert(await page.locator('[data-testid="mobile-navigation"] .MuiBottomNavigationAction-root').count() === 5, "Account route changed the five-item mobile navigation");

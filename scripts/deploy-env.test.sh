@@ -17,8 +17,6 @@ DB_PASSWORD=db-secret
 JWT_SECRET=jwt-secret
 GOOGLE_DRIVE_ENABLED=false
 GOOGLE_SHEET_SYNC_ENABLED=false
-ARASAAC_ENABLED=true
-PIXABAY_ENABLED=false
 EOF
 
 deploy_validate_env_file "$env_file"
