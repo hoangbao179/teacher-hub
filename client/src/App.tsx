@@ -31,6 +31,8 @@ const LessonWizardPage = lazy(() => import("./pages/LessonWizardPage").then((mod
 const ClassFormPage = lazy(() => import("./pages/ClassFormPage").then((module) => ({ default: module.ClassFormPage })));
 const StudentFormPage = lazy(() => import("./pages/StudentFormPage").then((module) => ({ default: module.StudentFormPage })));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((module) => ({ default: module.NotFoundPage })));
+const Alphabet = lazy(() => import("./features/alphabet/Alphabet"));
+const LearningHome = lazy(() => import("./features/learning/LearningHome"));
 const IpaLab = lazy(() => import("./features/ipa/pages/IpaLab"));
 const AccountPage = lazy(() => import("./pages/AccountPage").then((module) => ({ default: module.AccountPage })));
 const BookLibraryPage = lazy(() => import("./features/books/pages/BookLibraryPage").then((module) => ({ default: module.BookLibraryPage })));
@@ -59,6 +61,8 @@ export function App() {
       <RouteMetadata />
       <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/hoc" element={<LearningHome />} />
+      <Route path="/hoc/alphabet/*" element={<Alphabet />} />
       <Route path="/hoc/*" element={<IpaLab />} />
       <Route path="/hoc/ipa/*" element={<IpaLab />} />
       <Route path="/sach" element={<BookLibraryPage />} />

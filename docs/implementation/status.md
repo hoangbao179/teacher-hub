@@ -22,7 +22,7 @@ hiện hành của hệ thống. Lịch sử milestone, command và evidence t�
 
 ### ACTIVE — dùng thực tế
 
-- **Public** gồm trang chủ, [luyện phát âm](../features/public-ipa-learning.md) tại `/hoc` và Tủ sách. URL `/hoc/ipa` vẫn mở được. Bảng 41 âm, trò chơi `/hoc/ipa/games` và tiến độ cục bộ hoạt động độc lập với chấm AI. Nội dung ổn định được prerender.
+- **Public** gồm trang chủ, Góc tự học `/hoc` và Tủ sách. [Bảng chữ cái](../features/public-alphabet.md) tại `/hoc/alphabet` và [luyện phát âm](../features/public-ipa-learning.md) tại `/hoc/ipa` có tiến độ riêng. Bảng 41 âm, trò chơi `/hoc/ipa/games` và tiến độ cục bộ hoạt động độc lập với chấm AI. Nội dung ổn định được prerender.
 - **Tài khoản giáo viên** tại `/admin/account` sau đăng nhập, có liên kết trang chủ và đăng xuất.
 
 - **Lớp và học sinh**: quản lý lớp 1–1/lớp nhóm, học sinh, enrollment, khoảng hiệu
