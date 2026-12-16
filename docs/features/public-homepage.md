@@ -8,18 +8,19 @@ không gọi API quản trị và không công khai học phí.
 - `client/src/content/publicHome.ts` là source of truth cho nội dung, liên hệ,
   địa điểm, chương trình và đường dẫn media của Homepage.
 - Homepage marketing chỉ giới thiệu dịch vụ dạy học sinh lớp 1–9, gồm tiểu học và
-  THCS. Điều hướng gồm logo về trang chủ, Tủ sách, Liên hệ và Phát âm.
+  THCS. Điều hướng gồm logo về trang chủ, Tủ sách, Liên hệ và Tự học.
 - Homepage có đúng một H1: `Cô Vy dạy tiếng Anh tại Huế`.
-- Hero có hai feature card duy nhất dẫn tới `/hoc` và `/sach`; không lặp lại hai
+- Hero có hai liên kết học liệu duy nhất dẫn tới `/hoc` và `/sach`; không lặp lại hai
   CTA này thành section lớn phía dưới.
 - Nội dung công khai gồm hero, hồ sơ giáo viên, ba nhóm chương trình, phương pháp,
   hình thức và địa điểm học, video tham khảo, phản hồi phụ huynh và liên hệ.
 - Ba nhóm chương trình gồm tiếng Anh nền tảng, tiếng Anh THCS và luyện thi theo
   mục tiêu.
 - Testimonial chỉ dùng phản hồi ẩn danh dựa trên chia sẻ thực tế đã được chủ
-  website xác nhận; hiển thị lần lượt và tự chuyển sau 3 giây, không dùng avatar
+  website xác nhận; hiển thị một hoặc hai phản hồi và tự chuyển sau 8 giây, không dùng avatar
   giả, số sao, điểm số hoặc review schema. Tự chuyển được tắt khi người dùng bật
   `prefers-reduced-motion`.
+- Video hiển thị một phần mục kế tiếp trên điện thoại, hai mục từ 768 px và ba mục từ 1024 px. Tự chuyển sau 5,6 giây. Hai carousel có điều khiển lùi, tiến, vuốt, tắt tự chuyển và chỉ báo vị trí. Chỉ chuyển khi có nội dung ngoài khung, đang trong vùng nhìn và không có tương tác. Gỡ trình phát khi đổi trang video.
 - Video hiện tại là tài liệu tham khảo bên ngoài, không được mô tả là video hoặc
   phương pháp giảng dạy do cô Vy thực hiện. Iframe YouTube chỉ tải sau tương tác.
 

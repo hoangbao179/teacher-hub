@@ -90,3 +90,11 @@ test("optional Maps key is passed only through the frontend build pipeline", () 
 test("production CSP permits the Google Maps embed iframe", () => {
   assert.match(nginxConfig, /frame-src https:\/\/www\.youtube-nocookie\.com https:\/\/www\.google\.com https:\/\/taphuan\.nxbgd\.vn https:\/\/online\.flipbuilder\.com;/);
 });
+
+test("Homepage video collection has unique YouTube ids and explicit source labels", () => {
+  const videos = contentSource.split("videos: [")[1].split("] satisfies PublicVideo")[0];
+  const ids = [...videos.matchAll(/watch\?v=([\w-]{11})"/g)].map(match => match[1]);
+  assert.equal(ids.length, 7);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal((videos.match(/description: "[^"]+ · /g) ?? []).length, ids.length);
+});

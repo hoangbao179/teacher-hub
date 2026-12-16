@@ -48,7 +48,7 @@ export function PublicHeader({ active, showHomepageLinks = false }: PublicHeader
             <Button component={Link} to="/sach" data-testid="header-books" aria-current={active === "books" ? "page" : undefined} sx={{ ...navButtonSx, ...(active === "books" ? activeSx : {}) }}>Tủ sách</Button>
             {showHomepageLinks ? <Button disableRipple component="a" href="#contact" data-testid="header-contact" sx={textLinkSx}>Liên hệ</Button> :
               <Button component={Link} to="/#contact" data-testid="header-contact" sx={textLinkSx}>Liên hệ</Button>}
-            <Button component={Link} to="/hoc" data-testid="header-learning" aria-current={active === "learning" ? "page" : undefined} variant="contained" sx={{ ...navButtonSx, borderRadius: studio.radius, textDecoration: active === "learning" ? "underline" : "none", textUnderlineOffset: "4px", px: { xs: 1.5, sm: 2 }, bgcolor: studio.rose, color: "#fff", "&:link, &:visited, &:hover, &:focus, &:active, &.Mui-focusVisible": { bgcolor: studio.rose, color: "#fff" }, "&:focus-visible, &.Mui-focusVisible": { outline: "3px solid #ad597f", outlineOffset: 3 } }}>Phát âm</Button>
+            <Button component={Link} to="/hoc" data-testid="header-learning" aria-current={active === "learning" ? "page" : undefined} variant="contained" sx={{ ...navButtonSx, borderRadius: studio.radius, textDecoration: active === "learning" ? "underline" : "none", textUnderlineOffset: "4px", px: { xs: 1.5, sm: 2 }, bgcolor: studio.rose, color: "#fff", "&:link, &:visited, &:hover, &:focus, &:active, &.Mui-focusVisible": { bgcolor: studio.rose, color: "#fff" }, "&:focus-visible, &.Mui-focusVisible": { outline: "3px solid #ad597f", outlineOffset: 3 } }}>Tự học</Button>
           </Stack>
         </Toolbar>
       </Container>

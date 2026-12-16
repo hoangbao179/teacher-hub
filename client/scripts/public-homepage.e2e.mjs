@@ -79,8 +79,8 @@ try {
     expectedAddress,
     "Cơ sở duy nhất",
     "Có nhận dạy tại nhà học sinh trong khu vực Huế.",
-    "Luyện phát âm",
-    "Bảng IPA và luyện nói AI",
+    "Góc tự học",
+    "Bảng chữ cái A–Z và IPA",
     "Tủ sách",
     "Sách Tiếng Anh lớp 1–9",
     ...expectedTrustItems,
@@ -191,7 +191,7 @@ try {
   assert(await page.getByText(/Câu hỏi thường gặp/i).count() === 0, "FAQ heading remains");
   const testimonialHeading = page.locator("#feedback h2").filter({ hasText: "Những thay đổi phụ huynh nhận thấy" });
   assert(await testimonialHeading.count() === 1, "Desktop testimonial heading is missing");
-  assert(await testimonialHeading.isHidden(), "Desktop testimonial heading must remain hidden on mobile");
+  assert(await testimonialHeading.isVisible(), "Testimonials need a visible heading on mobile");
   assert(await page.getByText("Vuốt để xem thêm", { exact: false }).count() === 0, "Testimonial swipe hint remains");
   const header = page.locator("header");
   await header.getByText("Lớp tiếng Anh cô Vy", { exact: true }).waitFor({ state: "attached" });
@@ -202,10 +202,10 @@ try {
   assert((await headerMarkResponse.text()).includes("sách mở và hoa hồng"), "Header mark must contain the new book-and-rose artwork");
   assert(await header.locator('img[src="/logo-covy.svg"]').count() === 0, "Stacked wordmark must not appear in the Header");
   assert(await page.getByTestId("header-home").count() === 0, "Redundant Home button remains in the Header");
-  assert(await header.getByRole("link", { name: "Phát âm", exact: true }).count() === 1, "Learning link must be in the Homepage Header");
+  assert(await header.getByRole("link", { name: "Tự học", exact: true }).count() === 1, "Learning link must be in the Homepage Header");
   assert(await header.getByRole("link", { name: "Tủ sách", exact: true }).count() === 1, "Books link must be in the Homepage Header");
   assert(await header.getByRole("link", { name: "Liên hệ", exact: true }).isVisible(), "Mobile Contact link is missing");
-  assert(await header.getByRole("link", { name: "Phát âm", exact: true }).isVisible(), "Mobile IPA button is missing");
+  assert(await header.getByRole("link", { name: "Tự học", exact: true }).isVisible(), "Mobile IPA button is missing");
   assert(await page.getByTestId("header-learning").count() === 1, "IPA link must exist only once in the Header");
   assert(await page.getByTestId("header-learning").getAttribute("href") === "/hoc", "IPA must link directly to the public route");
   const ipaButton = page.getByTestId("header-learning");
@@ -243,12 +243,14 @@ try {
   }
   await page.getByTestId("header-learning").click();
   await page.waitForURL(`${origin}/hoc`);
-  await page.getByTestId("ipa-home").waitFor();
+  await page.getByTestId("learning-home").waitFor();
   await page.reload({ waitUntil: "networkidle" });
+  assert((await page.title()).includes("Góc tự học"), "Missing self-study metadata");
+  await page.getByRole("link", { name: "Khám phá IPA" }).click();
   await page.getByTestId("ipa-home").waitFor();
   assert(await page.getByRole("button", { name: "Đăng xuất" }).count() === 0, "Guest IPA shows logout");
   assert((await page.title()).includes("Luyện phát âm"), "IPA metadata is missing");
-  const ipaSource = await (await fetch(`${origin}/hoc/index.html`)).text();
+  const ipaSource = await (await fetch(`${origin}/hoc/ipa/index.html`)).text();
   assert(ipaSource.includes('data-testid="ipa-home"'), "Built IPA entry is missing; direct production requests would fail");
   assert(!ipaSource.includes("public-home-structured-data"), "IPA retained Homepage JSON-LD");
   await page.getByRole("link", { name: "Trang chủ", exact: true }).click();
@@ -326,9 +328,11 @@ try {
   await page.reload({ waitUntil: "domcontentloaded" });
   const firstTestimonial = testimonialCards.filter({ hasText: expectedTestimonials[0].guardianLabel });
   const secondTestimonial = testimonialCards.filter({ hasText: expectedTestimonials[1].guardianLabel });
-  assert(await firstTestimonial.getAttribute("aria-hidden") === "false", "The first testimonial must be initially visible");
-  await page.waitForTimeout(3200);
-  assert(await secondTestimonial.getAttribute("aria-hidden") === "false", "Testimonials must advance automatically after three seconds");
+  assert(await firstTestimonial.locator("..").getAttribute("aria-hidden") === "false", "The first testimonial must be initially visible");
+  await page.mouse.move(0, 0);
+  await page.locator("#feedback").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(8400);
+  assert(await secondTestimonial.locator("..").getAttribute("aria-hidden") === "false", "Testimonials must advance automatically after eight seconds");
   const sectionOrder = await page.locator("main section").evaluateAll((sections) => sections.map((section) => section.id).filter(Boolean));
   for (const [before, after] of [["hero", "trust"], ["trust", "about"], ["about", "programs"], ["programs", "method"], ["method", "locations"], ["locations", "videos"], ["videos", "feedback"], ["feedback", "contact"]]) {
     assert(sectionOrder.indexOf(before) < sectionOrder.indexOf(after), `Homepage section order is incorrect: ${before} must precede ${after}`);
@@ -368,8 +372,31 @@ try {
 
   assert(await page.locator('iframe[src*="youtube"]').count() === 0, "YouTube iframe loaded before interaction");
   await page.getByRole("button", { name: /Phát video:/ }).first().click();
-  await page.locator('iframe[src*="youtube-nocookie.com/embed/"]').first().waitFor();
+  const players = page.locator('iframe[src*="youtube-nocookie.com/embed/"]');
+  await players.first().waitFor();
+  await page.getByRole("button", { name: /Phát video:/ }).nth(1).click();
+  assert(await players.count() === 1, "Only one video may play");
+  await page.getByRole("button", { name: "Xem video sau" }).click();
+  assert(await players.count() === 0, "Slide change must release the player");
+  await page.getByRole("button", { name: "Tắt tự chuyển video" }).click();
+  await page.getByRole("button", { name: "Bật tự chuyển video" }).waitFor();
 
+  const track = page.getByTestId("learning-video-track");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Bật tự chuyển video" }).waitFor({ state: "hidden" });
+  assert(await track.evaluate(el => window.getComputedStyle(el).transitionDuration) === "0s", "Reduced motion should disable animation");
+  const swipe = async kind => {
+    const list = page.getByTestId(kind + "-list");
+    await list.evaluate(el => {
+      el.dispatchEvent(Object.assign(new window.Event("touchstart", { bubbles: true }), { touches: [{ clientX: 240 }] }));
+      el.dispatchEvent(Object.assign(new window.Event("touchend", { bubbles: true }), { changedTouches: [{ clientX: 80 }] }));
+    });
+  };
+  await swipe("learning-video");
+  assert((await track.locator('[aria-hidden="false"]').first().innerText()).includes("Cùng hát"), "Video swipe must advance");
+  await swipe("testimonial");
+  assert(await page.getByTestId("testimonial-track").locator(":scope > div").first().getAttribute("aria-hidden") === "true", "Swipe must advance testimonials");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const viewports = [
     { width: 360, height: 800 },
     { width: 375, height: 812 },
@@ -472,7 +499,7 @@ try {
       const heroPhoto = rect('[data-testid="homepage-hero-photo"]');
       const heroDescription = rect('#hero-heading + p');
       const videoList = document.querySelector('[data-testid="learning-video-list"]');
-      const videoCards = [...document.querySelectorAll('[data-testid="learning-video-list"] > div')].map((item) => item.getBoundingClientRect());
+      const videoCards = [...document.querySelectorAll('[data-testid="learning-video-track"] > div')].map((item) => item.getBoundingClientRect());
       return {
         trustCards: trustCards.map((card) => ({ top: card.top, left: card.left, width: card.width, right: card.right })),
         locationCard: locationCard && { top: locationCard.top, left: locationCard.left, right: locationCard.right, bottom: locationCard.bottom, width: locationCard.width },
@@ -485,6 +512,7 @@ try {
         heroPhoto: heroPhoto && { top: heroPhoto.top, left: heroPhoto.left, right: heroPhoto.right, bottom: heroPhoto.bottom, width: heroPhoto.width },
         heroDescription: heroDescription && { top: heroDescription.top, left: heroDescription.left, right: heroDescription.right, bottom: heroDescription.bottom },
         videoOverflow: videoList ? videoList.scrollWidth - videoList.clientWidth : 0,
+        videoWindow: videoList?.clientWidth,
         videoCards: videoCards.map((card) => ({ top: card.top, width: card.width })),
       };
     });
@@ -511,7 +539,9 @@ try {
         assert(homepageLayout.mapPanel && homepageLayout.mapPanel.width > 0, `Desktop map panel has no width at ${viewport.width}px`);
       }
       assert(Math.max(...homepageLayout.trustCards.map((card) => card.top)) - Math.min(...homepageLayout.trustCards.map((card) => card.top)) <= 1, `Desktop trust items are not on one row at ${viewport.width}px`);
-      assert(homepageLayout.videoOverflow <= 1, `Desktop video list overflows at ${viewport.width}px`);
+      const columns = viewport.width >= 1024 ? 3 : 2;
+      assert(Math.abs(homepageLayout.videoCards[0].width * columns + (columns - 1) * 20 - homepageLayout.videoWindow) < 2, "Unexpected video column width");
+      assert(homepageLayout.videoOverflow > 0 && homepageLayout.videoCards.length === 7, `Missing video carousel slides at ${viewport.width}px`);
       assert(Math.abs(homepageLayout.videoCards[0].top - homepageLayout.videoCards[1].top) <= 1, `Desktop videos are not on one row at ${viewport.width}px`);
     }
     assert(await page.locator('[data-testid="contact-actions"] a').count() === 2, `Contact action count changed at ${viewport.width}px`);
@@ -538,7 +568,7 @@ try {
         listWidth: listRect.width,
         cards: cards.map((card) => ({ width: card.width, height: card.height, top: card.top, left: card.left, right: card.right })),
         visibleCardCount: cards.filter((card) => Math.min(card.right, listRect.right) - Math.max(card.left, listRect.left) >= card.width - 1).length,
-        cardAriaHidden: cardElements.map((card) => card.getAttribute("aria-hidden")),
+        cardAriaHidden: cardElements.map((card) => card.parentElement.getAttribute("aria-hidden")),
         listOverflow: list.scrollWidth - list.clientWidth,
         sectionWidth: sectionRect.width,
         centerOffset: Math.abs((listRect.left + listRect.right) / 2 - (sectionRect.left + sectionRect.right) / 2),
@@ -563,19 +593,19 @@ try {
       assert(sliderMetrics.listOverflow > sliderMetrics.listWidth, `Mobile testimonial track is not wider than one slide at ${viewport.width}px`);
       assert(sliderMetrics.visibleCardCount === 1, `Mobile must show exactly one testimonial at ${viewport.width}px`);
       assert(sliderMetrics.dotsDisplay !== "none", `Mobile testimonial dots are hidden at ${viewport.width}px`);
-      assert(sliderMetrics.headingDisplay === "none", `Desktop testimonial heading is visible below md at ${viewport.width}px`);
+      assert(sliderMetrics.headingDisplay !== "none", `Mobile testimonial heading is missing at ${viewport.width}px`);
       assert(sliderMetrics.dotsGap >= 10 && sliderMetrics.dotsGap <= 14, `Testimonial dots must sit directly below the card at ${viewport.width}px`);
       assert(sliderMetrics.dotsCenterOffset <= 1, `Testimonial dots are not centered below the card at ${viewport.width}px`);
     } else {
-      const expectedCardWidth = (sliderMetrics.listWidth - 40) / 3;
-      assert(sliderMetrics.cards.every((card) => Math.abs(card.width - expectedCardWidth) <= 1), `Desktop testimonial cards do not use three equal columns at ${viewport.width}px`);
-      assert(sliderMetrics.visibleCardCount === 3, `Desktop must show all three testimonials at ${viewport.width}px`);
+      const expectedCardWidth = (sliderMetrics.listWidth - 20) / 2;
+      assert(sliderMetrics.cards.every((card) => Math.abs(card.width - expectedCardWidth) <= 1), `Desktop testimonial cards do not use two equal columns at ${viewport.width}px`);
+      assert(sliderMetrics.visibleCardCount === 2, `Desktop must show two testimonials at ${viewport.width}px`);
       assert(Math.max(...sliderMetrics.cards.map((card) => card.top)) - Math.min(...sliderMetrics.cards.map((card) => card.top)) <= 1, `Desktop testimonials are not on one row at ${viewport.width}px`);
       assert(Math.max(...sliderMetrics.cards.map((card) => card.height)) - Math.min(...sliderMetrics.cards.map((card) => card.height)) <= 1, `Desktop testimonial heights are not equal at ${viewport.width}px`);
-      assert(sliderMetrics.listOverflow <= 1, `Desktop testimonial grid overflows at ${viewport.width}px`);
-      assert(sliderMetrics.dotsDisplay === "none", `Desktop testimonial dots remain visible at ${viewport.width}px`);
+      assert(sliderMetrics.listOverflow > 0, `Desktop testimonial track must scroll at ${viewport.width}px`);
+      assert(sliderMetrics.dotsDisplay !== "none", `Desktop testimonial controls are missing at ${viewport.width}px`);
       assert(sliderMetrics.headingDisplay !== "none", `Desktop testimonial heading is hidden at ${viewport.width}px`);
-      assert(sliderMetrics.cardAriaHidden.every((value) => value === null), `Desktop testimonials remain hidden from accessibility at ${viewport.width}px`);
+      assert(sliderMetrics.cardAriaHidden.filter((value) => value === "false").length === 2, `Desktop must expose exactly two testimonials at ${viewport.width}px`);
     }
     if (viewport.width <= 430) {
       assert(Math.abs(sliderMetrics.listWidth - sliderMetrics.sectionWidth) <= 1, `Mobile testimonial must fill its section at ${viewport.width}px`);

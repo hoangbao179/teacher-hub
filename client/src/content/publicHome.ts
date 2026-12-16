@@ -80,10 +80,10 @@ export const publicHomeContent = {
     description: "Đồng hành cùng học sinh lớp 1–9 từ nền tảng đến luyện thi, theo hình thức 1–1 hoặc lớp nhóm.",
   },
   learning: {
-    shortLabel: "Luyện phát âm",
-    shortDescription: "Bảng IPA và luyện nói AI",
+    shortLabel: "Góc tự học",
+    shortDescription: "Bảng chữ cái A–Z và IPA",
     eyebrow: "GÓC TỰ HỌC",
-    heading: "Luyện phát âm cùng cô Vy",
+    heading: "Góc tự học cùng cô Vy",
     description: "Nghe giọng Anh–Mỹ, xem khẩu hình và luyện nói trên thiết bị của em.",
     actionLabel: "Vào học ngay",
     path: "/hoc",
@@ -187,13 +187,38 @@ export const publicHomeContent = {
   videos: [
     {
       title: "Từ vựng tiếng Anh qua ngữ cảnh",
-      description: "Luyện nghe, nhắc lại và ghi nhớ từ mới trong tình huống gần gũi.",
+      description: "Learning Time with Timmy · Luyện nghe, nhắc lại và ghi nhớ từ mới trong tình huống gần gũi.",
       url: "https://www.youtube.com/watch?v=H6SSRhF9K3A",
     },
     {
       title: "Hoạt động hằng ngày bằng tiếng Anh",
-      description: "Luyện nghe và nhắc lại từ, mẫu câu quen thuộc.",
+      description: "English Singsing · Luyện nghe và nhắc lại từ, mẫu câu quen thuộc.",
       url: "https://www.youtube.com/watch?v=qD1pnquN_DM",
+    },
+    {
+      title: "Cùng hát bảng chữ cái",
+      description: "Super Simple Songs · Nghe tên chữ và hát theo từ A đến Z.",
+      url: "https://www.youtube.com/watch?v=kDdg2M1_EuE",
+    },
+    {
+      title: "Tìm đồ vật theo màu",
+      description: "Super Simple Songs · Nghe tên màu rồi chỉ đồ vật quanh em.",
+      url: "https://www.youtube.com/watch?v=uwm1xfvbV5A",
+    },
+    {
+      title: "Một buổi sáng của em",
+      description: "Noodle & Pals · Hát và làm theo các hoạt động hằng ngày.",
+      url: "https://www.youtube.com/watch?v=pEx5entLOFQ",
+    },
+    {
+      title: "Chào hỏi và nói về cảm xúc",
+      description: "Super Simple Songs · Tập hỏi thăm và trả lời bạn bè.",
+      url: "https://www.youtube.com/watch?v=tVlcKp3bWH8",
+    },
+    {
+      title: "Sheep hay ship?",
+      description: "Sounds American · Phân biệt /i/ và /ɪ/ qua các cặp từ.",
+      url: "https://www.youtube.com/watch?v=FYI6Vt3uq7s",
     },
   ] satisfies PublicVideo[],
   testimonials: verifiedParentTestimonials,

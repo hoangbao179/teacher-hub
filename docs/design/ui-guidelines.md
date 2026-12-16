@@ -40,6 +40,12 @@ chịu tác động. Sau khi sửa, chỉ kiểm tra lại phần và trạng th
   icon vô nghĩa và animation thuần trang trí. Chỉ bo góc, thêm bóng và tô pastel
   chưa đủ để coi là redesign.
 
+## Tương tác học tập
+
+- Hai carousel dùng nút lùi, tiến, vị trí hiện tại và nút tạm dừng. Dừng tự chuyển khi ngoài màn hình, tab ẩn, trỏ chuột vào, nhận focus, vuốt hoặc đang mở trình phát. Tắt tự chuyển khi người dùng giảm chuyển động.
+- Giữ chiều cao nội dung bằng các ô cùng vị trí trong CSS Grid. Panel không hiện dùng visibility hidden và aria-hidden. Không thay đổi vị trí nút nghe khi đổi trạng thái. Hover chỉ áp dụng cho thiết bị có con trỏ phù hợp.
+- Bài chữ cái đặt chữ hoa, chữ thường và tên chữ trước hình từ mẫu. Tách nút nghe tên và nghe từ. Dùng chữ HTML, màu dịu và một hình từ mẫu. Cú Tím nhỏ ở thanh điều hướng.
+
 ## Responsive
 
 Khi rà soát responsive toàn diện, kiểm tra đủ 360, 375, 390, 393, 400, 412 và
@@ -60,7 +66,7 @@ Homepage bắt đầu bằng section giới thiệu responsive, không có hero 
 ### Nhận diện Little English Studio
 
 - Dùng `publicUiTokens` trong `client/src/theme.ts` cho nền giấy ngà, chữ xanh mực,
-  tím mận và teal. Giữ màu hồng của lối vào Phát âm ở header. Trong bài học,
+  tím mận và teal. Giữ màu hồng của lối vào Tự học ở header. Trong bài học,
   teal đánh dấu hành động chính. Không phủ texture lên ảnh cô Vy hoặc bìa sách.
 - Tiêu đề lớn trên website dùng serif hệ thống hỗ trợ tiếng Việt. Nội dung,
   điều khiển và khu giáo viên giữ Be Vietnam Pro. Ký hiệu IPA dùng nhóm font
