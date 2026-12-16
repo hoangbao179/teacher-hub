@@ -7,7 +7,6 @@
   color: #465968;
 }
 .lab .chart-tools,
-.lab .compare,
 .lab .lesson-label,
 .ipa-video-bar {
   display: flex;
@@ -107,10 +106,7 @@
   box-shadow: none;
   color: #212c46;
 }
-.lab .phoneme a:hover {
-  border-color: var(--ink);
-  background: white;
-}
+
 .lab .phoneme strong {
   font:
     700 34px Arial,
@@ -174,7 +170,7 @@
   text-align: center;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-direction: column;
   background: #fbf2df;
   border-radius: var(--studio-radius) 0 0 var(--studio-radius);
@@ -186,9 +182,14 @@
   align-items: center;
   justify-content: center;
 }
-.lab .word-art img {
+.lab .anchor-word {
   width: 42%;
-  max-width: 160px;
+  display: grid;
+  justify-items: center;
+}
+.lab .word-art img {
+  width: 100%;
+  max-width: 132px;
   height: auto;
 }
 .lab .word-art h1 {
@@ -211,11 +212,12 @@
   margin: 4px 0 16px;
   font-size: 18px;
 }
-.lab .listen-page > button {
+.lab .listen-page .audio {
   background: var(--studio-primary);
   color: white;
   border: none;
-  padding: 12px 28px;
+  padding: 10px 16px;
+  min-width: min(100%, 136px);
   font-size: 17px;
   margin-bottom: 16px;
   border-radius: 28px;
@@ -223,43 +225,77 @@
 .lab .listen-page .pace {
   background: #fffdf4;
 }
-.lab .workbook details {
-  margin: 10px 0 0;
-}
-.lab .workbook summary {
-  color: var(--studio-plum);
-}
-.lab .guide h2 {
-  margin: 0 0 16px;
-}
-.lab .guide .film {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  aspect-ratio: 16/9;
-  border-radius: 18px;
-  padding: 0;
-  background: #243f43;
-  overflow: hidden;
-  border: none;
-}
-.lab .film img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: -1;
-}
-.lab .film span {
+.lab .lesson-switch {
   display: flex;
   gap: 4px;
+  margin: 16px auto;
+  width: 100%;
+}
+.lab .lesson-switch button {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 3px;
+  font-size: 13px;
+}
+.lab .panes {
+  display: grid;
+  width: 100%;
+}
+.lab .panes > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.lab .panes > [aria-hidden="true"] {
+  visibility: hidden;
+}
+.lab .guide h2 {
+  margin: 0 0 12px;
+}
+.lab .guide .film {
+  width: 100%;
+  color: var(--studio-primary);
+  margin-top: 16px;
+}
+.lab .lesson-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
   align-items: center;
-  background: #19243ded;
-  color: #fff;
-  padding: 8px 15px;
-  border-radius: 30px;
-  align-self: flex-end;
-  margin: 12px;
+  text-align: center;
+}
+.lab .lesson-actions > :last-child {
+  grid-column: 2;
+}
+.lab .lesson-actions a {
+  padding-inline: 6px;
+}
+.lab .example-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 240px);
+  margin-bottom: 12px;
+}
+.lab .sample .row {
+  justify-content: center;
+}
+.lab .sample .row .audio {
+  min-width: 94px;
+  padding-inline: 8px;
+}
+.lab .example-nav button {
+  padding: 4px;
+}
+.lab .sample {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.lab .sample h2, .lab .sample p {
+  margin: 4px 0;
 }
 .lab .guide small {
   color: #576974;
@@ -288,21 +324,6 @@
   border-radius: 50%;
   color: #076959;
   font-weight: bold;
-}
-.lab .guide details {
-  text-align: center;
-}
-.lab .guide summary {
-  text-align: left;
-}
-.lab .compare {
-  margin: 24px 0;
-  padding-bottom: 18px;
-  border-bottom: 1px solid #d1e4e2;
-}
-.lab .compare div {
-  display: flex;
-  gap: 8px;
 }
 .lab .attribution a {
   font-size: 12px;
@@ -351,10 +372,42 @@
     right: 6px;
   }
   .lab .word-art img {
-    max-width: 128px;
+    max-width: 98px;
   }
   .lab .option img {
     width: 46px;
     height: 46px;
   }
+}
+
+.lab .cues {
+  padding: 16px;
+  background: #eef5ef;
+  border-radius: var(--studio-radius);
+}
+.lab .cue-pair, .lab .voice-cue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.lab .cue-pair strong { flex: 1; }
+.lab .cue-pair span { font-size: 28px; color: var(--studio-primary); }
+.lab .voice-cue { margin-top: 10px; color: var(--studio-plum); }
+.lab .guide .panes { align-items: start; }
+.lab .sample .audio { margin: 8px 0; }
+.lab .lesson-actions > :first-child { min-height: 52px; }
+@media (max-width: 500px) {
+  .lab .lesson-actions { gap: 8px; }
+  .lab .lesson-actions > * { font-size: 13px; }
+}
+
+.lab .phonetic-map {
+  display: block;
+  width: min(100%, 300px);
+  margin: 0 auto 10px;
+  color: var(--studio-primary);
+  font: 600 14px Arial, sans-serif;
+  fill: var(--studio-ink);
 }

@@ -47,13 +47,36 @@
   border: 1px solid var(--studio-line);
   border-radius: var(--studio-radius);
   cursor: pointer;
-  transition:
-    transform 0.16s,
-    background 0.16s;
+  transition: background-color .16s, box-shadow .16s;
 }
-.lab :is(button, a):hover {
-  background: #eff5f0;
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .lab :where(button:enabled, a):hover {
+    box-shadow: inset 0 0 0 2px var(--studio-primary);
+  }
+  .lab :is(.primary:not(.live), .listen-page .audio):not(:disabled):hover {
+    background: var(--studio-hover);
+    color: white;
+  }
+}
+.lab :is(button:enabled, a):active {
+  box-shadow: inset 0 0 0 3px var(--studio-plum);
+}
+.lab .audio[aria-pressed="true"] {
+  background: var(--studio-plum);
+  color: white;
+}
+.lab .audio[aria-busy="true"] {
+  cursor: progress;
+  box-shadow: inset 0 0 0 3px #cfaa60;
+}
+.lab .audio .audio-label {
+  display: grid;
+}
+.lab .audio-label > span {
+  grid-area: 1 / 1;
+}
+.lab .audio-label > [aria-hidden] {
+  visibility: hidden;
 }
 .lab :focus-visible {
   outline: 3px solid #355dd2;
@@ -63,15 +86,11 @@
   opacity: 0.6;
   cursor: default;
 }
-.lab .primary,
-.lab .primary:hover {
+.lab .primary {
   background: var(--studio-primary);
   color: white;
   border-color: transparent;
   box-shadow: var(--studio-shadow);
-}
-.lab .primary:hover {
-  background: var(--studio-hover);
 }
 .lab .row {
   display: flex;
@@ -200,12 +219,7 @@
   font-size: 13px;
 }
 
-.lab .mouth {
-  width: 200px;
-  max-width: 100%;
-  display: block;
-  margin: 0 auto;
-}
+
 .lab .studio {
   text-align: center;
   max-width: 730px;
@@ -317,9 +331,7 @@
   background: transparent;
   padding: 18px 0;
 }
-.lab .contents + .tiles .tile:hover {
-  background: #eff5f0;
-}
+
 .lab .contents + .tiles .tile:first-child strong {
   font-family: var(--studio-display);
   font-size: 26px;

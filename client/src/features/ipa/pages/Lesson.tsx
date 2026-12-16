@@ -3,9 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { Mic } from "@mui/icons-material";
 import { byWord, sounds, groups } from "../content/catalog";
 import { useJourney } from "../hooks/journey";
-import { Picture } from "../components/Picture";
+import { Listening } from "../components/Listening";
 import { Guide } from "../components/Guide";
-import { Listen, Speed } from "../components/Visuals";
 const root = "/hoc/ipa/";
 export function Lesson() {
   const { slug } = useParams();
@@ -32,37 +31,11 @@ export function Lesson() {
       <div className="lesson-label">
         <span>{groups[s.index]}</span> Bài {i + 1} / 41
       </div>
-      <div className="workbook">
-        <section className="listen-page">
-          <div className="word-art">
-            <Picture word={s.word} />
-            <h1>/{s.ipa}/</h1>
-          </div>
-          <h2 lang="en">
-            {s.word} <span>/{s.transcription}/</span>
-          </h2>
-          <p>{s.meaning}</p>
-          <Listen text={s.word} label="Nghe từ" />
-          <Speed />
-          <details>
-            <summary>Thử cả câu</summary>
-            <p lang="en">{s.sentence}</p>
-            <Listen text={s.sentence} />
-          </details>
-        </section>
+      <div className="workbook" key={s.word}>
+        <Listening sound={s} />
         <Guide sound={s} />
       </div>
-      {s.pair && (
-        <section className="compare">
-          <strong>Em nghe thấy gì khác nhau?</strong>
-          <div>
-            {[s.word, s.pair].map((w) => (
-              <Listen key={w} label={w} text={w} />
-            ))}
-          </div>
-        </section>
-      )}
-      <div className="row">
+      <div className="lesson-actions">
         <Link className="primary" to={root + "practice?word=" + s.word}>
           <Mic /> Luyện nói
         </Link>
@@ -73,8 +46,7 @@ export function Lesson() {
             Hoàn thành bài
           </button>
         )}
-      </div>
-      <div className="row spread">
+
         {prev && (
           <Link to={root + "sound/" + prev.word}>← Bài trước /{prev.ipa}/</Link>
         )}

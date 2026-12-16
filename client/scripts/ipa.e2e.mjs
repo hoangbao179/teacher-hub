@@ -111,7 +111,7 @@ try {
 
       "/progress",
     ]) {
-      await page.goto(origin + (section ? "/hoc/ipa" + section : "/hoc"));
+      await page.goto(origin + "/hoc/ipa" + section);
       await page.locator(".lab h1").waitFor();
       if (section === "/games") await button("Ghép âm với từ · 5 câu").click();
       await page.evaluate(() => document.fonts.ready);
@@ -152,11 +152,31 @@ try {
   );
   await button("Đóng video").click();
   await page.locator(".ipa-player").waitFor({ state: "detached" });
+  const positions = () => page.evaluate(() => [".word-art", ".pace", ".lesson-actions"].map(
+    selector => document.querySelector(selector).getBoundingClientRect().top + window.scrollY,
+  ));
+  for (const width of [360, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => document.fonts.ready);
+    const before = await positions();
+    await button("Nghe từ").hover();
+    await page.waitForTimeout(220);
+    assert.equal(await button("Nghe từ").evaluate(el => window.getComputedStyle(el).backgroundColor), "rgb(11, 98, 92)");
+    await button("Câu").click();
+    await button("Ví dụ sau").click();
+    await button("Mẹo của cô Vy").click();
+    assert.deepEqual(await positions(), before);
+    await button("Phân biệt").click();
+    assert.deepEqual(await positions(), before);
+    await button("Từ").click();
+    await button("Khẩu hình").click();
+  }
   await button("Hoàn thành bài").click();
   await page.locator(".lab nav a").first().click();
   await page.getByRole("link", { name: /Học tiếp/ }).click();
   await page.waitForURL("**/sound/cat");
   for (const rate of [1, 0.75, 1.25]) {
+    await button("Từ").click();
     await button(
       { 1: "Bình thường", 0.75: "Chậm", 1.25: "Nhanh" }[rate] +
         " " +
@@ -168,6 +188,7 @@ try {
       await page.evaluate(() => window.players.at(-1).playbackRate),
       rate,
     );
+    await button("Phân biệt").click();
     await button("cat").click();
     assert.ok(
       await page.evaluate(() =>
@@ -177,6 +198,7 @@ try {
   }
   await page.getByRole("link", { name: /Bài sau/ }).click();
   await page.waitForURL("**/sound/hot");
+  await button("Phân biệt").click();
   await button("hot").waitFor();
   assert.equal(
     await button("Nhanh 1.25×").getAttribute("aria-pressed"),

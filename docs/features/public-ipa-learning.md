@@ -1,6 +1,6 @@
 # Pronunciation Lab · Luyện phát âm cùng cô Vy
 
-Mục tiêu là học và tự luyện en-US miễn phí ở /hoc cho lớp 1–9, không tài khoản, không gửi bản thu. Chỉ lưu tiến độ cục bộ.
+Mục tiêu là học và tự luyện en-US miễn phí ở /hoc/ipa cho lớp 1–9, không tài khoản, không gửi bản thu. Chỉ lưu tiến độ cục bộ.
 
 ## Kiểm chứng IPA-01 · DONE
 
@@ -23,7 +23,9 @@ nhóm, mở bài đầu tiên chưa hoàn thành hoặc bài đầu nhóm để 
 Các liên kết ôn từng từ đã hoàn thành vẫn có sẵn. Chọn chặng không tự đánh
 dấu hoàn thành hay thay đổi cách lưu tiến độ.
 
-Trang `/hoc` gợi ý bài chưa hoàn thành đầu tiên và cho học tiếp kể cả khi chưa chấm. Giữ `/hoc/ipa`, bảng và bài `/hoc/ipa/sound/:slug`. Chuyển giữa 17 nguyên âm và 24 phụ âm để xem tám nhóm. Ba nút tốc độ chọn trực tiếp. Hình [Fluent Emoji](../../client/public/ipa/art/LICENSE.txt) lưu cục bộ theo giấy phép MIT. Bài có hình môi, sơ đồ lưỡi cho một số phụ âm, hai tư thế liên tiếp cho nguyên âm đôi. Mỗi bài hiển thị ảnh bìa từ i.ytimg.com của [Sounds American](https://www.youtube.com/@SoundsAmerican/videos). Khi bấm xem, dừng phát mẫu và mở trình phát youtube-nocookie.com trong hộp thoại. Đóng hộp thoại sẽ gỡ trình phát. Có liên kết mở trực tiếp khi nhúng bị chặn. Các máy chủ ngoài có thể nhận địa chỉ IP khi tải tài nguyên. Học sinh tự đánh dấu hoàn thành và nhận sao.
+Trang `/hoc/ipa` gợi ý bài chưa hoàn thành đầu tiên và cho học tiếp kể cả khi chưa chấm. Giữ `/hoc/ipa`, bảng và bài `/hoc/ipa/sound/:slug`. Chuyển giữa 17 nguyên âm và 24 phụ âm để xem tám nhóm. Ba nút tốc độ chọn trực tiếp. Hình [Fluent Emoji](../../client/public/ipa/art/LICENSE.txt) lưu cục bộ theo giấy phép MIT. Các nhóm Từ, Câu và Phân biệt dùng chung vùng nghe, có nút chuyển thủ công. Học liệu nghe thêm nằm trong examples.ts, mỗi bài thêm hai từ và một câu. Đối chiếu cách đọc Mỹ theo [CMUdict](https://github.com/cmusphinx/cmudict). Giữ từ mẫu gốc làm khóa bài và mục tiêu AI. Các từ nghe thêm không ghi tiến độ của bài khác. Một số giọng Mỹ không phân biệt /ɑ/ và /ɔ/.
+
+Sơ đồ vị trí lưỡi tương đối, chuyển động nguyên âm đôi, luồng hơi và rung cổ chỉ là ký hiệu hướng dẫn. Xem [Essentials of Linguistics, chương 3](https://ecampusontario.pressbooks.pub/essentialsoflinguistics2/chapter/3-5-describing-vowels/). Không dùng sơ đồ để suy ra kích thước hay vị trí giải phẫu chính xác. Dùng video [Sounds American](https://www.youtube.com/@SoundsAmerican/videos) để xem khẩu hình. Khi bấm xem, dừng phát mẫu và mở trình phát youtube-nocookie.com trong hộp thoại. Đóng hộp thoại sẽ gỡ trình phát. Có liên kết mở trực tiếp khi nhúng bị chặn. Các máy chủ ngoài có thể nhận địa chỉ IP khi tải tài nguyên. Học sinh tự đánh dấu hoàn thành và nhận sao.
 
 Bảng, bài học và phòng luyện dùng chung tốc độ 0,75 / 1 / 1,25 trong lần mở IPA. Bấm lại để dừng. 38/41 từ mẫu và bad, tin, right, pull có bản đọc Ogg gốc, tải theo yêu cầu. [Danh sách nguồn và điều khoản từng file](../../client/public/ipa/credits.txt). Còn thiếu pool, sip, fan. Web Speech ưu tiên giọng cục bộ en-US cho mục thiếu, cụm và câu, hoặc khi trình duyệt không phát được Ogg. Không đọc ký hiệu. Cả 41 âm rời chưa có bản thu riêng được duyệt. [Điều khoản IPA](https://www.internationalphoneticassociation.org/content/ipa-recordings-copyright) giới hạn mục đích sử dụng.
 
