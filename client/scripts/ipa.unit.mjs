@@ -1,5 +1,6 @@
 ﻿import test from "node:test";
 import assert from "node:assert/strict";
+import { URL } from "node:url";
 import { sounds, byPhone } from "../src/features/ipa/content/catalog.ts";
 import { display, prompts } from "../src/features/ipa/content/targets.ts";
 import { evaluate } from "../src/features/ipa/ai/feedback.ts";
