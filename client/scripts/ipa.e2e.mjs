@@ -200,6 +200,13 @@ try {
   await page.getByText("5/5 câu", { exact: false }).waitFor();
   await page.goto(origin + "/hoc/ipa/progress");
   await page.getByText(/Đôi tai tinh · 5/).waitFor();
+  const stages = page.locator(".stages a");
+  await stages.first().waitFor();
+  assert.equal(await stages.count(), 8);
+  const totals = await stages.locator("small").allTextContents();
+  assert.equal(totals.reduce((sum, label) => sum + Number(label.split("/")[1]), 0), 41);
+  await stages.first().click();
+  await page.waitForURL("**/sound/sheep");
   await page.goto(origin + "/hoc/ipa/chart");
   await button("Phụ âm · 24").click();
   assert.equal(await page.locator(".phoneme").count(), 24);

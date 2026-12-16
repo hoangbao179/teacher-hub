@@ -20,6 +20,7 @@ export function Games() {
               className={"tile tone" + i}
               onClick={() => choose(g)}
             >
+              <Picture word={["cat", "ship", "sheep"][i]} />
               <strong>{games[g]}</strong> · 5 câu
             </button>
           ))}
