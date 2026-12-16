@@ -40,7 +40,7 @@ export function InteractiveAudioViewer({ book }: { book: PublicBook }) {
           Bản nghe có thể đang tải chậm. Em có thể tiếp tục chờ hoặc mở ở tab mới.
         </Alert>
       )}
-      <Box data-testid="interactive-audio-viewer" sx={{ bgcolor: "#152337", borderRadius: { xs: 1.5, md: 2 }, overflow: "hidden", p: { xs: 0.5, md: 0.75 }, minWidth: 0 }}>
+      <Box data-testid="interactive-audio-viewer" sx={{ bgcolor: "background.default", borderRadius: { xs: 0, md: 1 }, overflow: "hidden", p: { xs: 0, md: 0.5 }, minWidth: 0 }}>
         <Box
           component="iframe"
           title={`Nghe tương tác ${book.title}`}

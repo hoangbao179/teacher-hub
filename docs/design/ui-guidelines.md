@@ -57,6 +57,22 @@ Homepage bắt đầu bằng section giới thiệu responsive, không có hero 
 
 ## Typography
 
+### Nhận diện Little English Studio
+
+- Dùng `publicUiTokens` trong `client/src/theme.ts` cho nền giấy ngà, chữ xanh mực,
+  tím mận và teal. Giữ màu hồng của lối vào Phát âm ở header. Trong bài học,
+  teal đánh dấu hành động chính. Không phủ texture lên ảnh cô Vy hoặc bìa sách.
+- Tiêu đề lớn trên website dùng serif hệ thống hỗ trợ tiếng Việt. Nội dung,
+  điều khiển và khu giáo viên giữ Be Vietnam Pro. Ký hiệu IPA dùng nhóm font
+  riêng của bảng âm. Kiểm tra cả dấu kép trong “tiếng”, “tiến độ” khi đổi font.
+- Trang chủ ưu tiên ảnh thật trong khung cửa vòm, hai liên kết dạng mục lục
+  và danh sách phương pháp đánh số. Tủ sách dành diện tích cho bìa, tách các
+  nhóm bằng khoảng trắng. Không thêm trang trí vào vùng xem sách.
+- Cú Tím dùng SVG trong `features/ipa/components/Visuals.tsx`, khung 240 × 210,
+  thân gần tròn màu mận, bụng kem, tai nghe xanh xám và mỏ cam đất. Giữ mắt
+  mở, má hồng nhẹ và nét cong ngắn trên bụng. Dáng nghiêng nhẹ ở trang học,
+  dáng thẳng trong điều hướng. Dùng màu phẳng và không lặp chuyển động.
+
 Ứng dụng tải Be Vietnam Pro có glyph tiếng Việt. Body chủ yếu 14–15 px, section
 title 17–18 px, page title 20–22 px trên mobile và 24–26 px trên desktop. Admin ưu
 tiên weight 400–800 và tránh 900 để không quá nặng; hierarchy phải rõ khi zoom và

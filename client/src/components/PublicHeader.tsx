@@ -1,3 +1,4 @@
+import { publicUiTokens as studio } from "../theme";
 import { AppBar, Box, Button, Container, Stack, Toolbar, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import { publicHomeContent } from "../content/publicHome";
@@ -33,13 +34,13 @@ export function PublicHeader({ active, showHomepageLinks = false }: PublicHeader
   const activeSx = { bgcolor: "#e5f6f3", color: "#087a72", "&:hover": { bgcolor: "#d8f0ec" } } as const;
 
   return (
-    <AppBar component="header" position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: "divider", bgcolor: "rgba(255,255,255,.96)", backdropFilter: "blur(10px)" }}>
+    <AppBar component="header" position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: "divider", bgcolor: "rgba(255,254,250,.97)", backdropFilter: "blur(10px)" }}>
       <Container maxWidth="lg">
         <Toolbar disableGutters sx={{ minHeight: { xs: "56px !important", sm: "60px !important" }, gap: { xs: 0.5, sm: 0.75 } }}>
           <Box component={Link} to="/" aria-label="Trang chủ" data-testid="header-logo-link" sx={{ minWidth: 44, minHeight: 44, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 2, bgcolor: "transparent", "&:link, &:visited, &:hover, &:active": { bgcolor: "transparent" } }}>
             <Box data-testid="header-logo" component="img" src={publicHomeContent.media.headerMark} alt="" width="32" height="32" sx={{ width: { xs: 28, sm: 32 }, height: { xs: 28, sm: 32 } }} />
           </Box>
-          <Typography data-testid="header-brand" component={Link} to="/" sx={{ display: { xs: "none", sm: "flex" }, flex: 1, minWidth: 0, minHeight: 44, alignItems: "center", color: "text.primary", bgcolor: "transparent", textDecoration: "none", fontSize: 15, fontWeight: 800, whiteSpace: "nowrap", "&:link, &:visited, &:hover, &:active": { color: "text.primary", bgcolor: "transparent", textDecoration: "none" } }}>
+          <Typography data-testid="header-brand" component={Link} to="/" sx={{ display: { xs: "none", sm: "flex" }, flex: 1, minWidth: 0, minHeight: 44, alignItems: "center", color: "text.primary", bgcolor: "transparent", textDecoration: "none", fontFamily: studio.displayFont, fontSize: 20, fontWeight: 700, whiteSpace: "nowrap", "&:link, &:visited, &:hover, &:active": { color: "text.primary", bgcolor: "transparent", textDecoration: "none" } }}>
             {publicHomeContent.headerBrandName}
           </Typography>
           <Box sx={{ display: { xs: "block", sm: "none" }, flex: 1 }} />
@@ -47,7 +48,7 @@ export function PublicHeader({ active, showHomepageLinks = false }: PublicHeader
             <Button component={Link} to="/sach" data-testid="header-books" aria-current={active === "books" ? "page" : undefined} sx={{ ...navButtonSx, ...(active === "books" ? activeSx : {}) }}>Tủ sách</Button>
             {showHomepageLinks ? <Button disableRipple component="a" href="#contact" data-testid="header-contact" sx={textLinkSx}>Liên hệ</Button> :
               <Button component={Link} to="/#contact" data-testid="header-contact" sx={textLinkSx}>Liên hệ</Button>}
-            <Button component={Link} to="/hoc" data-testid="header-learning" aria-current={active === "learning" ? "page" : undefined} variant="contained" sx={{ ...navButtonSx, px: { xs: 1.5, sm: 2 }, bgcolor: "#ad597f", color: "#fff", "&:link, &:visited, &:hover, &:focus, &:active, &.Mui-focusVisible": { bgcolor: "#ad597f", color: "#fff" }, "&:focus-visible, &.Mui-focusVisible": { outline: "3px solid #ad597f", outlineOffset: 3 } }}>Phát âm</Button>
+            <Button component={Link} to="/hoc" data-testid="header-learning" aria-current={active === "learning" ? "page" : undefined} variant="contained" sx={{ ...navButtonSx, borderRadius: studio.radius, textDecoration: active === "learning" ? "underline" : "none", textUnderlineOffset: "4px", px: { xs: 1.5, sm: 2 }, bgcolor: studio.rose, color: "#fff", "&:link, &:visited, &:hover, &:focus, &:active, &.Mui-focusVisible": { bgcolor: studio.rose, color: "#fff" }, "&:focus-visible, &.Mui-focusVisible": { outline: "3px solid #ad597f", outlineOffset: 3 } }}>Phát âm</Button>
           </Stack>
         </Toolbar>
       </Container>

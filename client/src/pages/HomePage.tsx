@@ -1,3 +1,5 @@
+import { ThemeProvider } from "@mui/material/styles";
+import { publicLearningTheme, publicUiTokens as studio } from "../theme";
 import {
   AutoStories,
   ArrowForward,
@@ -9,7 +11,6 @@ import {
   FormatQuote,
   GroupOutlined,
   HomeWorkOutlined,
-  LightbulbOutlined,
   LocationOnOutlined,
   MenuBook,
   OpenInNewOutlined,
@@ -102,14 +103,14 @@ function LearningVideo({ video }: { video: (typeof content.videos)[number] }) {
 const sectionSx = { py: { xs: 4, sm: 5, md: 7 }, scrollMarginTop: 72 } as const;
 const compactSectionSx = { ...sectionSx, py: { xs: 4, sm: 5, md: 4 } } as const;
 const programTone = {
-  mint: { background: "linear-gradient(145deg, #fff8cf 0%, #e9f9ef 100%)", border: "#cfe8d8", icon: "#1d8b61" },
-  blue: { background: "linear-gradient(145deg, #eaf5ff 0%, #f0eaff 100%)", border: "#d4d8f5", icon: "#5f48d5" },
-  coral: { background: "linear-gradient(145deg, #fff0e9 0%, #f2ebff 100%)", border: "#efd4d5", icon: "#c55b61" },
+  mint: { icon: studio.primary },
+  blue: { icon: studio.plum },
+  coral: { icon: "#95543D" },
 } as const;
 const testimonialTone = [
-  { background: "linear-gradient(145deg, #fff9df, #fffdf4)", border: "#eee0a8", accent: "#a36a00" },
-  { background: "linear-gradient(145deg, #edf7ff, #f7fbff)", border: "#c8e1f5", accent: "#347aaa" },
-  { background: "linear-gradient(145deg, #f2edff, #fbf9ff)", border: "#d9cef7", accent: "#7655c8" },
+  { background: studio.paper, border: "#eee0a8", accent: "#a36a00" },
+  { background: studio.paper, border: "#c8e1f5", accent: "#347aaa" },
+  { background: studio.paper, border: "#d9cef7", accent: "#7655c8" },
 ] as const;
 const actionButtonSx = {
   minHeight: 48,
@@ -123,21 +124,17 @@ const actionButtonSx = {
 
 const heroFeatureCardSx = {
   minWidth: 0,
-  minHeight: 88,
-  p: { xs: 1.25, sm: 1.5 },
+  minHeight: 72,
   display: "grid",
-  gridTemplateColumns: "36px minmax(0,1fr) 20px",
+  gridTemplateColumns: "36px minmax(0,1fr) 24px",
   alignItems: "center",
-  gap: { xs: 0.75, sm: 1 },
-  color: "text.primary",
+  gap: 1.5,
+  color: studio.textPrimary,
   textDecoration: "none",
-  border: "1px solid",
-  borderColor: "#d5e5e3",
-  borderRadius: 3,
-  bgcolor: "rgba(255,255,255,.78)",
-  boxShadow: "0 5px 14px rgba(35,70,86,.05)",
-  transition: "transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease",
-  "&:hover": { transform: "translateY(-2px)", borderColor: "#8fcfc6", boxShadow: "0 8px 18px rgba(35,70,86,.09)" },
+  borderTop: "1px solid",
+  borderColor: studio.border,
+  transition: "padding " + studio.motion,
+  "&:hover": { pl: 1, color: studio.primary },
   "&:focus-visible": { outline: "3px solid #14b8a6", outlineOffset: 2 },
   "@media (prefers-reduced-motion: reduce)": { transition: "none", "&:hover": { transform: "none" } },
 } as const;
@@ -153,7 +150,7 @@ function LocationMapPanel({ apiKey, onError }: { apiKey: string; onError: () => 
   const location = content.locations.primary;
 
   return (
-    <Card data-testid="homepage-map-panel" variant="outlined" sx={{ minHeight: { xs: 280, md: "100%" }, overflow: "hidden", borderRadius: 3, borderColor: "#d7dced", background: "linear-gradient(145deg, #edf7ff 0%, #f5f0ff 58%, #fff9e7 100%)" }}>
+    <Card data-testid="homepage-map-panel" variant="outlined" sx={{ minHeight: { xs: 280, md: "100%" }, overflow: "hidden", borderRadius: 3, borderColor: "#d7dced", background: studio.paper }}>
       <Box
         component="iframe"
         title="Bản đồ Lớp tiếng Anh cô Vy"
@@ -188,38 +185,40 @@ export function HomePage() {
   }, [isDesktop]);
 
   return (
+    <ThemeProvider theme={publicLearningTheme}>
     <Box
       sx={{
         bgcolor: "#fff",
-        color: "text.primary",
+        color: studio.textPrimary,
         overflowX: "clip",
         "& h1, & h2, & h3, & h4, & h5, & h6": { textWrap: "balance" },
+        "& h2": { fontFamily: studio.displayFont, fontSize: "clamp(28px, 3vw, 40px)", lineHeight: 1.16, letterSpacing: "-.025em" },
         "& p, & blockquote": { textWrap: "pretty" },
       }}
     >
       <PublicHeader active="home" showHomepageLinks />
 
       <Box component="main">
-        <Box sx={{ background: "linear-gradient(135deg, #f7f0ff 0%, #edf8ff 54%, #effaf4 100%)" }}>
+        <Box sx={{ background: studio.paper }}>
           <Container maxWidth="lg">
             <Box component="section" id="hero" aria-labelledby="hero-heading" sx={{ ...sectionSx, pt: { xs: 4, md: 6 } }}>
-              <Box sx={{ display: "grid", gridTemplateAreas: { xs: '"copy" "photo"', md: '"copy photo"' }, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.05fr) minmax(360px, .95fr)" }, columnGap: { md: 5 }, rowGap: { xs: 0, md: 0 }, alignItems: "center" }}>
-                <Box sx={{ gridArea: "copy" }}>
+              <Box sx={{ display: "grid", gridTemplateAreas: { xs: '"copy" "photo" "links"', md: '"copy photo" "links photo"' }, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.05fr) minmax(360px, .95fr)" }, columnGap: { md: 5 }, rowGap: { xs: 0, md: 0 }, alignItems: "center" }}>
+                <Box sx={{ gridArea: "copy", alignSelf: "end" }}>
                   <Typography variant="overline" color="primary" sx={{ fontWeight: 800 }}>{content.hero.eyebrow}</Typography>
-                  <Typography id="hero-heading" component="h1" variant="h3" sx={{ mt: 1, fontWeight: 800, fontSize: { xs: "2rem", md: "3rem" } }}>{content.hero.heading}</Typography>
+                  <Typography id="hero-heading" component="h1" variant="h3" sx={{ mt: 1, fontFamily: studio.displayFont, color: studio.textPrimary, fontWeight: 700, fontSize: "clamp(40px, 5.3vw, 72px)", lineHeight: 1.04, letterSpacing: "-.035em" }}>{content.hero.heading}</Typography>
                   <Typography color="text.secondary" sx={{ mt: 2, maxWidth: 650, fontSize: { md: "1.08rem" } }}>{content.hero.description}</Typography>
-                  <Box data-testid="homepage-hero-features" sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: { xs: 1, sm: 1.25 }, mt: 2.5, maxWidth: 650 }}>
-                    <Box component={Link} to={content.learning.path} data-testid="homepage-hero-learning" sx={{ ...heroFeatureCardSx, bgcolor: "rgba(234,245,255,.84)" }}>
+                </Box>
+                <Box data-testid="homepage-hero-features" sx={{ gridArea: "links", alignSelf: "start", display: "grid", mt: 2.5 }}>
+                    <Box component={Link} to={content.learning.path} data-testid="homepage-hero-learning" sx={heroFeatureCardSx}>
                       <Box aria-hidden="true" sx={{ width: 36, height: 36, display: "grid", placeItems: "center", borderRadius: 2, bgcolor: "#dcefff", color: "#236b91" }}><SchoolOutlined fontSize="small" /></Box>
-                      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 800, fontSize: { xs: 13.5, sm: 15 } }}>{content.learning.shortLabel}</Typography><Typography color="text.secondary" sx={{ mt: 0.2, fontSize: { xs: 11, sm: 12.5 }, lineHeight: 1.35 }}>{content.learning.shortDescription}</Typography></Box>
-                      <ArrowForward aria-hidden="true" sx={{ fontSize: 19, color: "#0f766e" }} />
+                      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 800, fontSize: { xs: 16, sm: 18 } }}>{content.learning.shortLabel}</Typography><Typography color="text.secondary" sx={{ mt: 0.2, fontSize: { xs: 13, sm: 14 }, lineHeight: 1.35 }}>{content.learning.shortDescription}</Typography></Box>
+                      <ArrowForward aria-hidden="true" sx={{ fontSize: studio.iconSize, color: studio.primary }} />
                     </Box>
-                    <Box component={Link} to={content.bookLibrary.path} data-testid="homepage-hero-books" sx={{ ...heroFeatureCardSx, bgcolor: "rgba(234,248,243,.88)" }}>
+                    <Box component={Link} to={content.bookLibrary.path} data-testid="homepage-hero-books" sx={heroFeatureCardSx}>
                       <Box aria-hidden="true" sx={{ width: 36, height: 36, display: "grid", placeItems: "center", borderRadius: 2, bgcolor: "#ddf7f1", color: "#0f766e" }}><MenuBook fontSize="small" /></Box>
-                      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 800, fontSize: { xs: 13.5, sm: 15 } }}>{content.bookLibrary.shortLabel}</Typography><Typography color="text.secondary" sx={{ mt: 0.2, fontSize: { xs: 11, sm: 12.5 }, lineHeight: 1.35 }}>{content.bookLibrary.shortDescription}</Typography></Box>
-                      <ArrowForward aria-hidden="true" sx={{ fontSize: 19, color: "#0f766e" }} />
+                      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 800, fontSize: { xs: 16, sm: 18 } }}>{content.bookLibrary.shortLabel}</Typography><Typography color="text.secondary" sx={{ mt: 0.2, fontSize: { xs: 13, sm: 14 }, lineHeight: 1.35 }}>{content.bookLibrary.shortDescription}</Typography></Box>
+                      <ArrowForward aria-hidden="true" sx={{ fontSize: studio.iconSize, color: studio.primary }} />
                     </Box>
-                  </Box>
                 </Box>
                 <Box component="picture" data-testid="homepage-hero-photo" sx={{ gridArea: "photo", mt: { xs: 3, md: 0 } }}>
                   {content.media.teacherPhotoSources.map((source) => <source key={source.type} srcSet={source.srcSet} type={source.type} />)}
@@ -230,7 +229,7 @@ export function HomePage() {
                     width="1448"
                     height="1086"
                     fetchPriority="high"
-                    sx={{ display: "block", width: "100%", height: { xs: 280, sm: 390, md: 410 }, objectFit: "cover", objectPosition: content.media.teacherPhotoFocalPosition, borderRadius: 3, boxShadow: "0 12px 30px rgba(55,40,90,.14)" }}
+                    sx={{ display: "block", width: "100%", height: { xs: 280, sm: 390, md: 410 }, objectFit: "cover", objectPosition: content.media.teacherPhotoFocalPosition, borderRadius: "48% 48% 12px 12px / 34% 34% 12px 12px" }}
                   />
                 </Box>
               </Box>
@@ -244,7 +243,7 @@ export function HomePage() {
               {content.trustItems.map((item, index) => {
                 const Icon = trustIcons[item.id];
                 return (
-                  <Box key={item.id} data-testid={`homepage-trust-item-${item.id}`} sx={{ minWidth: 0, p: { xs: 1.5, sm: 2 }, textAlign: "center", border: "1px solid", borderColor: ["#d8e8f6", "#ddd3f5", "#d5ebdf", "#f0dfbd"][index], borderRadius: 3, bgcolor: ["#f1f8ff", "#f6f1ff", "#f1faf5", "#fff9e9"][index] }}>
+                  <Box key={item.id} data-testid={`homepage-trust-item-${item.id}`} sx={{ minWidth: 0, p: { xs: 1.5, sm: 2 }, textAlign: "center", borderLeft: index % 2 ? "1px solid" : "none", borderColor: studio.border }}>
                     <Icon aria-hidden="true" color="primary" sx={{ fontSize: { xs: 27, sm: 30 } }} />
                     <Typography sx={{ mt: 0.75, fontWeight: 800, fontSize: { xs: 13, sm: 14.5 }, lineHeight: 1.35 }}>{item.label}</Typography>
                     <Typography color="text.secondary" sx={{ mt: 0.25, fontSize: { xs: 11.5, sm: 12.5 }, lineHeight: 1.35 }}>{item.detail}</Typography>
@@ -265,7 +264,7 @@ export function HomePage() {
                 { heading: "Kinh nghiệm giảng dạy", items: content.teacherProfile.experience },
                 { heading: "Bằng cấp và chứng chỉ", items: content.teacherProfile.qualifications },
               ].map((group) => (
-                <Card component="article" key={group.heading} variant="outlined" sx={{ borderRadius: 3, bgcolor: "#faf9ff" }}>
+                <Card component="article" key={group.heading} variant="outlined" sx={{ border: 0, borderTop: "1px solid", borderColor: studio.border, borderRadius: 0, boxShadow: "none" }}>
                   <CardContent>
                     <Typography component="h3" variant="h6">{group.heading}</Typography>
                     <Stack component="ul" spacing={1.25} sx={{ listStyle: "none", pl: 0, mb: 0, mt: 2 }}>
@@ -278,7 +277,7 @@ export function HomePage() {
           </Box>
         </Container>
 
-        <Box sx={{ bgcolor: "#faf8ff" }}>
+        <Box sx={{ bgcolor: studio.paper }}>
           <Container maxWidth="lg">
             <Box component="section" id="programs" aria-labelledby="programs-heading" sx={sectionSx}>
               <Typography variant="overline" color="primary">CHƯƠNG TRÌNH HỌC</Typography>
@@ -288,7 +287,7 @@ export function HomePage() {
                   const tone = programTone[program.accent];
                   const Icon = [AutoStories, SchoolOutlined, TrackChangesOutlined][index];
                   return (
-                    <Card component="article" key={program.title} variant="outlined" sx={{ height: "100%", background: tone.background, borderColor: tone.border, borderRadius: 3, boxShadow: "0 8px 22px rgba(57,42,94,.06)" }}>
+                    <Card component="article" key={program.title} variant="outlined" sx={{ height: "100%", bgcolor: "transparent", border: 0, borderTop: "2px solid", borderColor: tone.icon, borderRadius: 0, boxShadow: "none" }}>
                       <CardContent>
                         <Icon aria-hidden="true" sx={{ color: tone.icon, fontSize: 30 }} />
                         <Typography component="h3" variant="h6" sx={{ mt: 1 }}>{program.title}</Typography>
@@ -309,11 +308,17 @@ export function HomePage() {
           <Box component="section" id="method" aria-labelledby="method-heading" sx={{ ...sectionSx, pb: { xs: 4, sm: 5, md: 4 } }}>
             <Typography variant="overline" color="primary">PHƯƠNG PHÁP GIẢNG DẠY</Typography>
             <Typography id="method-heading" component="h2" variant="h4" sx={{ mt: 1 }}>Rõ ràng, vừa sức, đúng mục tiêu</Typography>
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" }, gap: 2, mt: 3.5 }}>
-              {content.methods.map((method, index) => {
-                const Icon = [LightbulbOutlined, AutoStories, CheckCircleOutlined][index];
-                return <Card component="article" key={method.title} variant="outlined" sx={{ height: "100%", bgcolor: ["#f6f1ff", "#eef7ff", "#eefaf5"][index], borderRadius: 3 }}><CardContent><Icon color="primary" /><Typography component="h3" variant="h6" sx={{ mt: 1.25 }}>{method.title}</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>{method.detail}</Typography></CardContent></Card>;
-              })}
+            <Box component="ol" sx={{ listStyle: "none", pl: 0, mt: 3, mb: 0 }}>
+              {content.methods.map((method, index) => (
+                <Box component="li" key={method.title} sx={{
+                  display: "grid", gridTemplateColumns: { xs: "40px 1fr", md: "64px 1fr 2fr" },
+                  alignItems: "baseline", gap: 1, py: 2, borderTop: "1px solid", borderColor: "divider",
+                }}>
+                  <Typography aria-hidden="true" sx={{ color: studio.plum, fontFamily: studio.displayFont, fontSize: 24 }}>0{index + 1}</Typography>
+                  <Typography component="h3" variant="h6">{method.title}</Typography>
+                  <Typography color="text.secondary" sx={{ gridColumn: { xs: 2, md: 3 } }}>{method.detail}</Typography>
+                </Box>
+              ))}
             </Box>
           </Box>
 
@@ -321,7 +326,7 @@ export function HomePage() {
             <Typography variant="overline" color="primary">{content.locations.eyebrow}</Typography>
             <Typography id="locations-heading" component="h2" variant="h4" sx={{ mt: 1 }}>{content.locations.heading}</Typography>
             <Box data-testid="homepage-location-layout" sx={{ display: "grid", gridTemplateColumns: showMap ? { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" } : "minmax(0, 1fr)", gap: { xs: 2, md: 2.5 }, alignItems: "stretch", width: "100%", maxWidth: showMap ? "none" : 960, mx: "auto", mt: 3 }}>
-              <Card data-testid="homepage-location-card" component="article" variant="outlined" sx={{ borderRadius: 3, background: "linear-gradient(145deg, #faf9ff 0%, #f4f0ff 55%, #fffaf0 100%)", borderColor: "#ded5f0" }}>
+              <Card data-testid="homepage-location-card" component="article" variant="outlined" sx={{ borderRadius: 3, background: studio.paper, borderColor: "#ded5f0" }}>
                 <CardContent sx={{ p: { xs: 2.5, sm: 3.5 }, "&:last-child": { pb: { xs: 2.5, sm: 3.5 } } }}>
                   <Chip label={content.locations.primary.badge} color="primary" size="small" sx={{ fontWeight: 700 }} />
                   <Stack component="address" direction="row" spacing={1.25} sx={{ mt: 2, alignItems: "flex-start", fontStyle: "normal" }}>
@@ -398,7 +403,7 @@ export function HomePage() {
           </Box>
 
           <Box component="section" id="contact" aria-labelledby="contact-heading" data-testid="contact-section" sx={{ ...compactSectionSx, pt: { xs: 2, sm: 3, md: 2 }, scrollMarginTop: 72 }}>
-            <Box sx={{ width: "100%", maxWidth: 1152, boxSizing: "border-box", mx: "auto", px: { xs: 2, sm: 4 }, py: { xs: 3, sm: 4 }, textAlign: { sm: "center" }, border: "1px solid #ddd2f5", borderRadius: 3, background: "linear-gradient(135deg, #f5efff 0%, #edf8ff 52%, #effaf4 100%)", boxShadow: "0 10px 24px rgba(57,42,94,.07)" }}>
+            <Box sx={{ width: "100%", maxWidth: 1152, boxSizing: "border-box", mx: "auto", px: { xs: 2, sm: 4 }, py: { xs: 3, sm: 4 }, textAlign: { sm: "center" }, borderTop: "1px solid", borderColor: studio.border, background: studio.paper }}>
               <MenuBook color="primary" sx={{ fontSize: 30 }} />
               <Typography id="contact-heading" component="h2" variant="h4" sx={{ mt: 0.75 }}>{content.contact.heading}</Typography>
               <Typography color="text.secondary" sx={{ mt: 1 }}>{content.contact.description}</Typography>
@@ -412,11 +417,12 @@ export function HomePage() {
         </Container>
       </Box>
 
-      <Box component="footer" sx={{ borderTop: 1, borderColor: "divider", pt: 1, pb: "calc(8px + env(safe-area-inset-bottom, 0px))", bgcolor: "#faf9fd" }}>
+      <Box component="footer" sx={{ borderTop: 1, borderColor: "divider", pt: 1, pb: "calc(8px + env(safe-area-inset-bottom, 0px))", bgcolor: studio.paper }}>
         <Container maxWidth="lg">
           <Typography color="text.secondary" sx={{ textAlign: "center", fontSize: 12, lineHeight: 1.4 }}>{content.footer.copy}</Typography>
         </Container>
       </Box>
     </Box>
+    </ThemeProvider>
   );
 }
