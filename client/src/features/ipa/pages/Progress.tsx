@@ -1,3 +1,5 @@
+﻿import { useJourney } from "../hooks/journey";
+import { games } from "../content/games";
 import { Link } from "react-router-dom";
 import type { Attempt } from "../types";
 import { byWord } from "../content/catalog";
@@ -11,10 +13,40 @@ export function Progress({
   history: Attempt[];
   reset: () => void;
 }) {
+  const { data } = useJourney();
+  const { steps } = data;
   const review = weak(history);
   return (
     <>
       <h1>Tiến độ và ôn tập</h1>
+      <section className="panel tone2">
+        <h2>★ {steps.done.length}/41 bài hoàn thành</h2>
+        <progress
+          value={steps.done.length}
+          max="41"
+          aria-label="Bài hoàn thành"
+        />
+        <p>
+          Đã xem {steps.seen.length} · Đã nghe {steps.heard.length} · Đã thu{" "}
+          {new Set([...steps.spoken, ...history.map((a) => a.word)]).size}
+        </p>
+        {steps.done.map((word) => (
+          <Link key={word} to={"/hoc/ipa/sound/" + word}>
+            Ôn {word}
+          </Link>
+        ))}
+        <h3>Trò chơi · đúng lần đầu ở lượt gần nhất</h3>
+        {Object.entries(data.games).map(([g, n]) => (
+          <p key={g}>
+            {games[g as keyof typeof games]} · {n}/5
+          </p>
+        ))}
+        <Link to="/hoc/ipa/games">Vào sân chơi</Link>
+      </section>
+      <p>
+        Tiến độ lưu trên trình duyệt này. Các bạn dùng chung thiết bị và hồ sơ
+        trình duyệt sẽ thấy cùng tiến độ.
+      </p>
       <p>
         Điểm mỗi âm là trung bình tối đa 5 lượt chấm phát âm gần nhất trên thiết
         bị này.
@@ -55,14 +87,6 @@ export function Progress({
               ))}
             </ol>
           </details>
-          <button
-            onClick={() => {
-              if (window.confirm("Xóa toàn bộ tiến độ phát âm trên máy này?"))
-                reset();
-            }}
-          >
-            Xóa tiến độ
-          </button>
         </>
       ) : (
         <p>
@@ -70,6 +94,14 @@ export function Progress({
           <Link to="/hoc/ipa/practice">Luyện nói AI</Link>
         </p>
       )}
+      <button
+        onClick={() => {
+          if (window.confirm("Xóa toàn bộ tiến độ phát âm trên máy này?"))
+            reset();
+        }}
+      >
+        Xóa tiến độ
+      </button>
       <Chart history={history} />
     </>
   );

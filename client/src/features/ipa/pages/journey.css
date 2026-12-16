@@ -1,0 +1,93 @@
+.lab .begin {
+  margin-top: 18px;
+}
+.lab .banner {
+  background:
+    radial-gradient(circle at 88% 40%, #fff6cd 0 13%, transparent 13.2%),
+    #eee7ff;
+}
+.lab nav .mascot {
+  width: 48px;
+}
+.lab .trail {
+  margin: 20px 0 34px;
+}
+.lab progress {
+  display: block;
+  width: 100%;
+  height: 18px;
+  accent-color: #167962;
+  margin: 8px 0 16px;
+}
+
+.lab .poses {
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  font-size: 28px;
+}
+.lab .poses svg {
+  width: 42%;
+  max-width: 135px;
+}
+.lab .glide svg {
+  animation: ipa-glide 2.6s ease-in-out 2;
+}
+.lab .glide svg:last-child {
+  animation-delay: 1.3s;
+}
+@keyframes ipa-glide {
+  25% {
+    transform: scale(1.1);
+  }
+  50% {
+    transform: scale(1);
+  }
+}
+.lab .option {
+  flex-direction: column;
+  font-size: 18px;
+  flex: 1;
+}
+
+.lab .notice {
+  position: sticky;
+  top: 80px;
+  z-index: 2;
+  padding: 12px;
+  background: #fff1dc;
+  color: #753c19;
+}
+.lab button[aria-pressed="true"]:not(.primary) {
+  background: #473079;
+  color: white;
+}
+.lab .tiles {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+.lab .studio .record svg {
+  font-size: 34px;
+}
+.lab .studio small {
+  display: block;
+}
+.lab .studio .panel {
+  border-top: 6px solid #a088e4;
+}
+@media (max-width: 500px) {
+  .lab .banner {
+    padding: 16px 12px;
+  }
+  .lab .banner h1 {
+    font-size: 22px;
+  }
+  .lab .banner .mascot {
+    width: 28%;
+  }
+
+  .lab .option {
+    padding: 7px;
+  }
+}

@@ -1,5 +1,6 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
+import { URL } from "node:url";
 import { sounds, byPhone } from "../src/features/ipa/content/catalog.ts";
 import { display, prompts } from "../src/features/ipa/content/targets.ts";
 import { evaluate } from "../src/features/ipa/ai/feedback.ts";
@@ -96,4 +97,118 @@ test("sitemap excludes private practice and retains public IPA entries", () => {
     assert.ok(stableLearningPathnames.includes(path));
   assert.match(learningRouteMetadata("/hoc/ipa/practice").robots, /noindex/);
   assert.equal(learningRouteMetadata("/hoc/ipa/unknown").valid, false);
+});
+import { rounds } from "../src/features/ipa/content/games.ts";
+import { recordings } from "../src/features/ipa/content/recordings.ts";
+import { createProvider } from "../src/features/ipa/ai/provider.ts";
+test("games only ask unique matches or recorded prompts", () => {
+  for (const game of ["listen", "pairs", "match"])
+    for (const q of rounds(game)) {
+      assert.equal(q.options.filter((w) => w === q.answer).length, 1);
+      if (q.hint)
+        assert.deepEqual(
+          sounds
+            .filter(
+              (s) =>
+                q.options.includes(s.word) &&
+                s.phones.split(" ").includes(q.hint),
+            )
+            .map((s) => s.word),
+          [q.answer],
+        );
+      else assert.ok(recordings.has(q.answer));
+    }
+});
+test("focus handles missing, repeated and invalid probabilities", () => {
+  const check = (...ps) =>
+    evaluate(
+      {
+        prob: 0.99,
+        words: [
+          {
+            text: "cat",
+            prob: 1,
+            phones: ps.map((prob) => ({ ipa: "æ", prob })),
+          },
+        ],
+      },
+      "æ",
+    );
+  for (const p of [NaN, -1, 1.1, Infinity]) assert.equal(check(p), undefined);
+  assert.equal(check().focus, undefined);
+  assert.equal(check(0.2, 0.4).focus, 30);
+  assert.equal(check(0.1).advice, byPhone("æ").tip);
+});
+test("worker starts on demand, reuses, cancels and terminates", async () => {
+  let count = 0,
+    w;
+  globalThis.window = globalThis;
+  globalThis.Worker = class {
+    constructor() {
+      count++;
+      w = this;
+    }
+    postMessage() {}
+    terminate() {
+      count--;
+    }
+  };
+  try {
+    const p = createProvider();
+    assert.equal(count, 0);
+    const run = () => p.score(new Float32Array(), {}, () => {});
+    const first = run();
+    w.onmessage({ data: { result: {} } });
+    await first;
+    const next = run();
+    assert.equal(count, 1);
+    p.interrupt();
+    await assert.rejects(next);
+    assert.equal(count, 0);
+  } finally {
+    delete globalThis.Worker;
+    delete globalThis.window;
+  }
+});
+
+import { hasSignal } from "../src/features/ipa/audio/recorder.ts";
+test("short takes, silence, low levels and isolated peaks are rejected", () => {
+  const samples = new Float32Array(8000);
+  assert.equal(hasSignal(samples), false);
+  samples.fill(0.001);
+  samples[100] = 0.5;
+  assert.equal(hasSignal(samples), false);
+  samples.fill(0.05);
+  assert.equal(hasSignal(samples.subarray(0, 1000)), false);
+  assert.equal(hasSignal(samples), true);
+});
+test("journey keeps v1 history independent of games", () => {
+  const a = { word: "cat", at: 1, mode: "Nói · Từ", score: 30, total: 90 };
+  const data = parseProgress(
+    JSON.stringify({
+      history: [a],
+      last: "ship",
+      steps: { done: ["ship", "ship", "bad-id"] },
+      games: { pairs: 5, match: 9 },
+    }),
+  );
+  assert.deepEqual(data.history, [a]);
+  assert.deepEqual(data.steps.done, ["ship"]);
+  assert.equal(data.last, "ship");
+  assert.deepEqual(data.games, { pairs: 5 });
+});
+
+import { lessons } from "../src/features/ipa/content/videos.ts";
+import { existsSync } from "node:fs";
+test("every chart entry has local artwork and a distinct video lesson", () => {
+  const ids = sounds.map((s) => lessons[s.ipa]);
+  assert.equal(new Set(ids).size, 41);
+  for (const s of sounds) {
+    assert.match(lessons[s.ipa], /^[a-zA-Z0-9_-]{11}$/);
+    assert.ok(
+      existsSync(
+        new URL("../public/ipa/art/" + s.word + ".svg", import.meta.url),
+      ),
+    );
+  }
 });

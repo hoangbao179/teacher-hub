@@ -17,9 +17,15 @@ Chromium Windows, Playwright, một luồng, file phục vụ từ đĩa qua rou
 
 ## Luồng học
 
-Tại `/hoc`, chọn Học bảng IPA, Luyện nói AI hoặc Tiến độ và ôn tập. Giữ các liên kết `/hoc/ipa`, bảng và bài `/hoc/ipa/sound/:slug`. Nghe cặp âm ngay trong bài. Mẫu en-US dùng Web Speech theo thiết bị. Thu tối đa 15 giây, xem waveform, nghe lại và so sánh. Worker chỉ tải model khi cần. Rời phiên phải dừng track và giải phóng Worker. Không gửi bản thu lên API.
+Trang `/hoc` gợi ý bài chưa hoàn thành đầu tiên và cho học tiếp kể cả khi chưa chấm. Giữ `/hoc/ipa`, bảng và bài `/hoc/ipa/sound/:slug`. Chuyển giữa 17 nguyên âm và 24 phụ âm để xem tám nhóm. Ba nút tốc độ chọn trực tiếp. Hình [Fluent Emoji](../../client/public/ipa/art/LICENSE.txt) lưu cục bộ theo giấy phép MIT. Bài có hình môi, sơ đồ lưỡi cho một số phụ âm, hai tư thế liên tiếp cho nguyên âm đôi. Mỗi bài hiển thị ảnh bìa từ i.ytimg.com của [Sounds American](https://www.youtube.com/@SoundsAmerican/videos). Khi bấm xem, dừng phát mẫu và mở trình phát youtube-nocookie.com trong hộp thoại. Đóng hộp thoại sẽ gỡ trình phát. Có liên kết mở trực tiếp khi nhúng bị chặn. Các máy chủ ngoài có thể nhận địa chỉ IP khi tải tài nguyên. Học sinh tự đánh dấu hoàn thành và nhận sao.
 
-Giữ khóa `covy.ipa.en-US.v1`. Chỉ đọc tối đa 500 lượt nói hợp lệ theo từ, cụm từ hoặc câu, có điểm âm và tổng nguyên 0–100, mốc thời gian hợp lệ và âm trong danh mục. Bỏ điểm trò chơi ngay khi đọc. Trung bình tối đa 5 lần gần nhất cho từng âm, dưới 80 cho phép ôn trực tiếp. Chưa có dữ liệu khác với 0 điểm. Không suy diễn âm thay thế.
+Bảng, bài học và phòng luyện dùng chung tốc độ 0,75 / 1 / 1,25 trong lần mở IPA. Bấm lại để dừng. 38/41 từ mẫu và bad, tin, right, pull có bản đọc Ogg gốc, tải theo yêu cầu. [Danh sách nguồn và điều khoản từng file](../../client/public/ipa/credits.txt). Còn thiếu pool, sip, fan. Web Speech ưu tiên giọng cục bộ en-US cho mục thiếu, cụm và câu, hoặc khi trình duyệt không phát được Ogg. Không đọc ký hiệu. Cả 41 âm rời chưa có bản thu riêng được duyệt. [Điều khoản IPA](https://www.internationalphoneticassociation.org/content/ipa-recordings-copyright) giới hạn mục đích sử dụng.
+
+`/hoc/ipa/games` có ba trò, mỗi lượt năm câu. Nghe chọn hình và phân biệt sheep/ship, bed/bad, light/right dùng bản thu cố định, cần giải mã Ogg và nghe hết trước khi chọn. Chưa mở các cặp thiếu file hoặc khác người đọc. Ghép âm loại từ nhiễu chứa âm đích theo ranh giới âm trong danh mục. Được thử lại tự do.
+
+Thu tối đa 15 giây. Xin quyền sẽ dừng mẫu và bỏ bản thu trước. Bản thu chỉ ở máy, giải phóng khi đổi bài hoặc chế độ. Một Worker khởi tạo khi chấm, hủy khi rời phòng, hủy phân tích, quá 150 giây hoặc nghỉ 60 giây. Cache trình duyệt có thể bị thu hồi. Điểm âm lấy trung bình xác suất các lần xuất hiện trong từ mẫu rồi làm tròn theo thang 100. Không ghi điểm nếu thiếu âm đích, bỏ từ đích hoặc xác suất không hợp lệ. Điểm toàn bài hiển thị riêng. Không suy diễn âm thay thế.
+
+Giữ khóa `covy.ipa.en-US.v1` và hai trường last, history. Đọc tối đa 500 lượt AI hợp lệ, lấy trung bình tối đa 5 lần gần nhất từng âm, dưới 80 gợi ý ôn. Trường tùy chọn steps chứa các tập từ đã xem, nghe hết từ, hoàn thành và thu âm. games lưu số câu đúng ngay lần đầu ở lượt gần nhất mỗi trò. Khi đọc dữ liệu cũ, các tập thiếu mặc định rỗng, lịch sử AI vẫn tính vào số bài đã thu. Không ghi âm thanh vào kho này. Hồ sơ trình duyệt dùng chung sẽ chung tiến độ.
 
 ## Tích hợp
 

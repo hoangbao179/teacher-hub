@@ -1,35 +1,50 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { Select, MenuItem } from "@mui/material";
 import { Mic, Stop } from "@mui/icons-material";
 import type { SentenceScore } from "pronunciada";
 import { createProvider } from "../ai/provider";
 import { evaluate, percent } from "../ai/feedback";
-import { mono16k } from "../audio/recorder";
+import { hasSignal, mono16k } from "../audio/recorder";
 import { prompts, display } from "../content/targets";
 import { sounds, byPhone } from "../content/catalog";
-import { Listen } from "../components/Visuals";
+import { useJourney } from "../hooks/journey";
+import { Listen, Speed } from "../components/Visuals";
 import { useRecorder } from "../hooks/useRecorder";
 import type { Activity } from "../types";
 
 const modes = ["Âm rời", "Từ", "Cụm từ", "Câu"];
 export function Practice(props: Activity) {
+  const [provider] = useState(createProvider);
+  useEffect(() => provider.release, [provider]);
   const [index, setIndex] = useState(1);
   const [, setQuery] = useSearchParams();
   return (
     <div className="studio">
       <h1>Phòng luyện nói</h1>
       <div className="row practice-modes">
-        <select
-          aria-label="Chọn âm"
+        <Select
+          size="small"
+          inputProps={{ "aria-label": "Chọn âm" }}
+          sx={{
+            borderRadius: 4,
+            bgcolor: "white",
+            minHeight: 46,
+            textAlign: "left",
+            minWidth: 156,
+          }}
+          MenuProps={{
+            slotProps: { paper: { sx: { maxHeight: 320, borderRadius: 3 } } },
+          }}
           value={props.sound.word}
           onChange={(e) => setQuery({ word: e.target.value })}
         >
           {sounds.map((s) => (
-            <option key={s.word} value={s.word}>
+            <MenuItem key={s.word} value={s.word}>
               /{s.ipa}/ · {s.word}
-            </option>
+            </MenuItem>
           ))}
-        </select>
+        </Select>
         {modes.map((mode, i) => (
           <button
             key={mode}
@@ -41,16 +56,22 @@ export function Practice(props: Activity) {
           </button>
         ))}
       </div>
-      <Session key={index} {...props} index={index} />
+      <Session
+        provider={provider}
+        key={props.sound.word + index}
+        {...props}
+        index={index}
+      />
     </div>
   );
 }
 function Session({
+  provider,
   sound: s,
   history,
   record,
   index,
-}: Activity & { index: number }) {
+}: Activity & { provider: ReturnType<typeof createProvider>; index: number }) {
   const target = prompts.get(s.word)?.[index - 1];
   const {
     canvas,
@@ -61,9 +82,11 @@ function Session({
     start,
     stop,
   } = useRecorder();
-  const player = useRef<HTMLAudioElement>(null);
-  const provider = useRef<ReturnType<typeof createProvider> | null>(null);
-  const alive = useRef(false);
+  const { mark } = useJourney();
+  useEffect(() => {
+    if (clip) mark("spoken", s.word);
+  }, [clip, s, mark]);
+  const generation = useRef(0);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState<SentenceScore>();
@@ -71,26 +94,26 @@ function Session({
   const mode = "Nói · " + modes[index];
   const summary = result && evaluate(result, s.ipa);
   useEffect(() => {
-    alive.current = true;
     return () => {
-      alive.current = false;
-      provider.current?.release();
+      generation.current = -1;
+      provider.interrupt();
     };
-  }, []);
+  }, [provider]);
   async function score() {
     if (!clip || !target || busy) return;
+    const id = ++generation.current;
     setError("");
     setBusy("Đang chuẩn bị AI…");
     try {
       const samples = await mono16k(clip.blob);
-      if (!alive.current) return;
-      if (samples.length < 4800 || !samples.some((v) => Math.abs(v) > 0.012))
+      if (generation.current !== id) return;
+      if (!hasSignal(samples))
         return setError(
           "Bản thu quá ngắn hoặc quá nhỏ. Thử nói gần micro hơn.",
         );
-      provider.current ??= createProvider();
-      const scored = await provider.current.score(samples, target, setBusy);
-      if (!alive.current) return;
+
+      const scored = await provider.score(samples, target, setBusy);
+      if (generation.current !== id) return;
       const info = evaluate(scored, s.ipa);
       if (!info)
         return setError("Chưa nghe rõ từ cần đọc. Hãy thử lại ở nơi yên tĩnh.");
@@ -107,27 +130,15 @@ function Session({
           total: info.total,
         });
     } catch {
-      provider.current?.release();
-      provider.current = null;
-      if (alive.current)
+      if (id !== generation.current) return;
+      provider.release();
+      if (generation.current === id)
         setError(
           "Không thể chấm trên thiết bị này. Kiểm tra mạng, bộ nhớ hoặc thử trình duyệt khác. Em vẫn có thể nghe lại.",
         );
     } finally {
-      if (alive.current) setBusy("");
+      if (generation.current === id) setBusy("");
     }
-  }
-  function play(start: number, end: number) {
-    const audio = player.current;
-    if (!audio || !(end > start)) return;
-    audio.currentTime = Math.max(0, start - 0.06);
-    audio.ontimeupdate = () => {
-      if (audio.currentTime > end + 0.08) {
-        audio.pause();
-        audio.ontimeupdate = null;
-      }
-    };
-    void audio.play().catch(() => setError("Hãy nghe lại cả bản thu."));
   }
   return (
     <section className="panel">
@@ -144,7 +155,19 @@ function Session({
           cậy âm riêng lẻ.
         </p>
       )}
-      {state === "idle" && <Listen text={target?.text ?? s.word} />}
+      {state === "idle" && (
+        <div className="row">
+          <Listen text={target?.text ?? s.word} />
+          <Speed />
+        </div>
+      )}
+      <strong>
+        {state === "live"
+          ? "Micro đang thu…"
+          : clip
+            ? "Nghe lại rồi thử thêm lần nữa nhé!"
+            : "Đến lượt em nói!"}
+      </strong>
       <canvas
         hidden={state !== "live"}
         ref={canvas}
@@ -163,7 +186,6 @@ function Session({
             className="primary record"
             disabled={!!busy || state === "asking"}
             onClick={() => {
-              player.current?.pause();
               setResult(undefined);
               setError("");
               void start();
@@ -183,22 +205,32 @@ function Session({
       </p>
       {clip && state === "idle" && (
         <>
-          <audio
-            key={clip.src}
-            controls
-            ref={player}
-            src={clip.src}
-            aria-label="Nghe lại bản thu"
+          <Listen
+            text=""
+            label="Nghe lại bản thu"
+            clip={{ src: clip.src, start: 0, end: Infinity }}
           />
           {target && !result && (
             <>
               <p>
-                AI thử nghiệm · lần đầu tải khoảng 75 MB. Điểm từ đơn dùng mô
-                hình chấm câu.
+                AI thử nghiệm · điểm chỉ để tham khảo. Nếu chưa có bộ nhớ đệm,
+                cần tải WASM khoảng 13 MB, mô hình 52 MB và dữ liệu tiếng Anh 10
+                MB.
               </p>
               <button className="primary" disabled={!!busy} onClick={score}>
                 {busy || "Chấm bằng AI"}
               </button>
+              {busy && (
+                <button
+                  onClick={() => {
+                    generation.current++;
+                    provider.release();
+                    setBusy("");
+                  }}
+                >
+                  Hủy chấm
+                </button>
+              )}
             </>
           )}
         </>
@@ -210,62 +242,85 @@ function Session({
             className="ring"
             style={{
               background:
-                "conic-gradient(#7351ca " + summary.total + "%, #eee9fa 0)",
+                "conic-gradient(#7351ca " +
+                (summary.focus ?? 0) +
+                "%, #eee9fa 0)",
             }}
           >
-            <b>{summary.total}</b>
+            <b>{summary.focus ?? "?"}</b>
           </div>
-          <h2>Điểm tham khảo / 100</h2>
-          {previous !== undefined && <p>Lượt trước {previous} / 100</p>}
+          <h2>Em đã thử sức với /{s.ipa}/!</h2>
+          <p>Điểm âm tham khảo / 100 · Cả bài {summary.total}/100</p>
+          {previous !== undefined && (
+            <p>Lượt trước · cả bài {previous} / 100</p>
+          )}
           <p>{summary.advice}</p>
-          <p>
-            Chọn từ hoặc âm để nghe gần đúng đoạn đã thu. Màu cam gợi ý luyện
-            thêm.
-          </p>
-          {result.words.map((w, i) => (
-            <div className="row" key={i}>
-              <button
-                disabled={!!w.omitted || w.end <= w.start}
-                onClick={() => play(w.start, w.end)}
-              >
-                {w.text} · {w.omitted ? "Chưa rõ" : percent(w.prob)}
-              </button>
-              {!w.omitted &&
-                w.phones.map((p, j) => (
-                  <button
-                    disabled={p.end <= p.start}
-                    className={p.prob < 0.75 ? "again" : "good"}
-                    key={j}
-                    onClick={() => play(p.start, p.end)}
-                  >
-                    /{display(p.ipa, w.text)}/ {percent(p.prob)}
-                  </button>
-                ))}
-            </div>
-          ))}
-          {[
-            ...new Set(
-              result.words.flatMap((w) =>
-                w.omitted
-                  ? []
-                  : w.phones
-                      .filter((p) => p.prob < 0.75)
-                      .map((p) => display(p.ipa, w.text)),
+          <details>
+            <summary>Nghe từng đoạn và xem chi tiết</summary>
+            <p>Chọn từ hoặc âm để nghe gần đúng đoạn đã thu.</p>
+            {result.words.map((w, i) => (
+              <div className="row" key={i}>
+                {w.omitted || !(w.end > w.start) ? (
+                  <span>{w.text} · Chưa rõ</span>
+                ) : (
+                  clip && (
+                    <Listen
+                      text=""
+                      label={w.text + " · " + percent(w.prob)}
+                      clip={{ src: clip.src, start: w.start, end: w.end }}
+                    />
+                  )
+                )}
+                {!w.omitted &&
+                  w.phones.map((p, j) =>
+                    p.omitted || !(p.end > p.start) ? (
+                      <span key={j}>/{display(p.ipa, w.text)}/ · Chưa rõ</span>
+                    ) : (
+                      clip && (
+                        <Listen
+                          key={j}
+                          text=""
+                          label={
+                            "/" +
+                            display(p.ipa, w.text) +
+                            "/ " +
+                            percent(p.prob) +
+                            (p.prob < 0.75 ? " · Thử lại" : "")
+                          }
+                          clip={{ src: clip.src, start: p.start, end: p.end }}
+                        />
+                      )
+                    ),
+                  )}
+              </div>
+            ))}
+            {[
+              ...new Set(
+                result.words.flatMap((w) =>
+                  w.omitted
+                    ? []
+                    : w.phones
+                        .filter((p) => p.prob < 0.75)
+                        .map((p) => display(p.ipa, w.text)),
+                ),
               ),
-            ),
-          ].map((ipa) => {
-            const sound = byPhone(ipa);
-            return (
-              sound && (
-                <p key={ipa}>
-                  <Link to={"/hoc/ipa/sound/" + sound.word}>Ôn /{ipa}/</Link>{" "}
-                  {sound.tip}
-                </p>
-              )
-            );
-          })}
+            ].map((ipa) => {
+              const sound = byPhone(ipa);
+              return (
+                sound && (
+                  <p key={ipa}>
+                    <Link to={"/hoc/ipa/sound/" + sound.word}>Ôn /{ipa}/</Link>{" "}
+                    {sound.tip}
+                  </p>
+                )
+              );
+            })}
+          </details>
         </div>
       )}
+      <p>
+        <Link to={"/hoc/ipa/sound/" + s.word}>Về bài học /{s.ipa}/</Link>
+      </p>
       <p>
         <small>
           Pronunciada · ZIPA, Zhu et al. (CC BY 4.0){" "}

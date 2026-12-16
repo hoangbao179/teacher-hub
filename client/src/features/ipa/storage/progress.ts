@@ -1,12 +1,39 @@
-import { sounds, byWord, type Sound } from "../content/catalog.ts";
+﻿import { sounds, byWord, type Sound } from "../content/catalog.ts";
 import type { Attempt } from "../types";
 const key = "covy.ipa.en-US.v1";
-type Progress = { last: string; history: Attempt[] };
+export type Step = "seen" | "heard" | "done" | "spoken";
+export type Game = "listen" | "match" | "pairs";
+export type Progress = {
+  steps: Record<Step, string[]>;
+  games: Partial<Record<Game, number>>;
+  last: string;
+  history: Attempt[];
+};
+export function empty(): Progress {
+  return {
+    steps: { seen: [], heard: [], done: [], spoken: [] },
+    games: {},
+    last: "",
+    history: [],
+  };
+}
 export function parseProgress(raw: string): Progress {
   try {
     const data = JSON.parse(raw);
-    if (Array.isArray(data?.history))
+    if (Array.isArray(data?.history)) {
+      const { steps, games } = empty();
+      for (const key of Object.keys(steps) as Step[])
+        if (Array.isArray(data.steps?.[key]))
+          steps[key] = sounds
+            .filter((s) => data.steps[key].includes(s.word))
+            .map((s) => s.word);
+      for (const key of ["listen", "match", "pairs"] as const) {
+        const n = data.games?.[key];
+        if (Number.isInteger(n) && n >= 0 && n <= 5) games[key] = n;
+      }
       return {
+        steps,
+        games,
         last: byWord(data.last)?.word ?? "",
         history: data.history
           .filter(
@@ -26,21 +53,28 @@ export function parseProgress(raw: string): Progress {
           )
           .slice(0, 500),
       };
+    }
   } catch {
     /* storage may be blocked */
   }
-  return { last: "", history: [] };
+  return empty();
 }
 export function load(): Progress {
   try {
     return parseProgress(localStorage.getItem(key) ?? "null");
   } catch {
-    return { last: "", history: [] };
+    return empty();
   }
 }
 export function save(data: Progress) {
   try {
-    if (!data.last && !data.history.length) localStorage.removeItem(key);
+    if (
+      !data.last &&
+      !data.history.length &&
+      !Object.keys(data.games).length &&
+      Object.values(data.steps).every((a) => !a.length)
+    )
+      localStorage.removeItem(key);
     else localStorage.setItem(key, JSON.stringify(data));
     return true;
   } catch {
