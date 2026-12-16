@@ -1,7 +1,8 @@
-import { lessonPaths } from "../../ipa/content/routes.ts";
+﻿import { lessonPaths } from "../../ipa/content/routes.ts";
 
 export const stableLearningPathnames = [
   "/hoc",
+  "/hoc/ipa/games",
   "/hoc/ipa/chart",
   ...lessonPaths.keys(),
 ];
@@ -12,13 +13,15 @@ export function learningRouteMetadata(path: string) {
   const indexed = stableLearningPathnames.includes(pathname);
   const valid =
     indexed || ["/hoc/ipa/practice", "/hoc/ipa/progress"].includes(pathname);
-  const title = symbol
-    ? `Âm /${symbol}/ trong ${pathname.split("/").at(-1)}`
-    : pathname.endsWith("/chart")
-      ? "Bảng IPA Anh–Mỹ"
-      : valid
-        ? "Luyện phát âm Anh–Mỹ"
-        : "Không tìm thấy bài học";
+  const title = pathname.endsWith("/games")
+    ? "Trò chơi nghe và ghép âm IPA"
+    : symbol
+      ? `Âm /${symbol}/ trong ${pathname.split("/").at(-1)}`
+      : pathname.endsWith("/chart")
+        ? "Bảng IPA Anh–Mỹ"
+        : valid
+          ? "Luyện phát âm Anh–Mỹ"
+          : "Không tìm thấy bài học";
   return {
     title: title + " | Lớp học cô Vy",
     description:

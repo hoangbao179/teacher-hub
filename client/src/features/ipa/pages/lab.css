@@ -1,3 +1,4 @@
+﻿@import "./journey.css";
 .lab {
   max-width: 1060px;
   margin: 0 auto;
@@ -95,7 +96,7 @@
 }
 .lab .banner {
   border-radius: 32px;
-  background: #efe8ff;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -119,7 +120,6 @@
   animation: ipa-arrive 0.4s ease-out;
 }
 .lab .grid,
-.lab .tiles,
 .lab .split {
   display: grid;
   gap: 14px;
@@ -231,10 +231,7 @@
   background: #f5f1ff;
   border-radius: 18px;
 }
-.lab .studio audio {
-  width: 100%;
-  max-width: 410px;
-}
+
 .lab .studio .record {
   padding: 18px 24px;
   border-radius: 36px;

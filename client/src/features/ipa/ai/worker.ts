@@ -1,4 +1,4 @@
-import { createScorer, type Scorer } from "pronunciada";
+﻿import { createScorer, type Scorer } from "pronunciada";
 import wasm from "pronunciada/pronunciada-module.wasm?url";
 import type { Target } from "../content/targets";
 const base =
@@ -25,8 +25,7 @@ self.onmessage = async ({
         if (mb > last) {
           last = mb;
           self.postMessage({
-            status:
-              mb >= 61 ? "Đang khởi tạo…" : "Đang tải " + mb + " / 62 MB…",
+            status: "Đang chuẩn bị dữ liệu · " + mb + " MB…",
           });
         }
       },

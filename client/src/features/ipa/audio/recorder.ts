@@ -1,4 +1,4 @@
-export async function mono16k(blob: Blob) {
+﻿export async function mono16k(blob: Blob) {
   const decoder = new OfflineAudioContext(1, 1, 16000);
   const audio = await decoder.decodeAudioData(await blob.arrayBuffer());
   const offline = new OfflineAudioContext(1, audio.length, 16000);
@@ -17,13 +17,16 @@ export function capture(
   let frame = 0;
   let timer = 0;
   let disposed = false;
+  let released = false;
   let context: AudioContext | undefined;
   const chunks: Blob[] = [];
   const release = () => {
+    if (released) return;
+    released = true;
     cancelAnimationFrame(frame);
     window.clearTimeout(timer);
     stream.getTracks().forEach((track) => track.stop());
-    void context?.close();
+    void context?.close().catch(() => {});
     context = undefined;
   };
   try {
@@ -86,4 +89,13 @@ export function capture(
     release();
     throw error;
   }
+}
+
+// Reject silence and isolated clicks before starting the model.
+export function hasSignal(samples: Float32Array) {
+  if (samples.length < 4800) return false;
+  let count = 0;
+  for (const value of samples)
+    if (Math.abs(value) > 0.012 && ++count >= 160) return true;
+  return false;
 }

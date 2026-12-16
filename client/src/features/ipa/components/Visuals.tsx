@@ -1,20 +1,78 @@
-import { VolumeUp, SlowMotionVideo } from "@mui/icons-material";
-import { speak } from "../audio/play";
-import type { Sound } from "../content/catalog";
+import { VolumeUp, Stop } from "@mui/icons-material";
+import { useId } from "react";
+import { useAudio } from "../audio/play";
+import { useJourney } from "../hooks/journey";
+import { byWord, type Sound } from "../content/catalog";
 
-export function Listen({ text }: { text: string }) {
+export function Listen({
+  text,
+  label = "Nghe mẫu",
+  compact = false,
+  heard,
+  fixed = false,
+  clip,
+}: {
+  text: string;
+  label?: string;
+  compact?: boolean;
+  heard?: () => void;
+  fixed?: boolean;
+  clip?: { src: string; start: number; end: number };
+}) {
+  const id = useId();
+  const { audio, key, phase, locked } = useAudio();
+  const { mark } = useJourney();
+  const active = key === id;
+  const title = active
+    ? phase === "loading"
+      ? "Đang mở · Dừng"
+      : "Dừng"
+    : label;
   return (
-    <div className="row">
-      <button onClick={() => speak(text)}>
-        <VolumeUp />
-        Nghe mẫu
-      </button>
-      <button onClick={() => speak(text, true)}>
-        <SlowMotionVideo />
-        Nghe chậm
-      </button>
-    </div>
+    <button
+      disabled={locked}
+      aria-label={title}
+      aria-pressed={active}
+      onClick={() =>
+        audio.play(
+          id,
+          text,
+          heard ??
+            (() => {
+              if (!clip && byWord(text)) mark("heard", text);
+            }),
+          clip,
+          fixed,
+        )
+      }
+    >
+      {active ? <Stop /> : <VolumeUp />}
+      {!compact && title}
+    </button>
   );
+}
+export function Speed() {
+  const { audio, rate, locked } = useAudio();
+  return (
+    <select
+      aria-label="Tốc độ nghe"
+      value={rate}
+      disabled={locked}
+      onChange={(e) => audio.speed(Number(e.target.value))}
+    >
+      <option value={0.75}>Chậm ×0,75</option>
+      <option value={1}>Bình thường ×1</option>
+      <option value={1.25}>Nhanh ×1,25</option>
+    </select>
+  );
+}
+export function AudioNotice() {
+  const { error } = useAudio();
+  return error ? (
+    <p className="notice" role="alert">
+      {error}
+    </p>
+  ) : null;
 }
 export function Mascot() {
   return (
@@ -68,45 +126,145 @@ export function Mascot() {
     </svg>
   );
 }
-export function Mouth({ s }: { s: Sound }) {
-  const lip = "pbm".includes(s.ipa),
-    dental = ["θ", "ð"].includes(s.ipa);
-  const back = ["k", "ɡ", "ŋ", "u", "ʊ", "oʊ", "w"].includes(s.ipa);
-  const high = ["i", "ɪ", "j"].includes(s.ipa);
-  const tip = s.index >= 3 && !lip && !back && !["h", "f", "v"].includes(s.ipa);
-  const round = ["u", "ʊ", "ɔ", "oʊ", "w", "ʃ", "ʒ", "tʃ", "dʒ"].includes(
-    s.ipa,
-  );
+
+function Pose({ ipa }: { ipa: string }) {
+  const closed = ["p", "b", "m"].includes(ipa);
+  const dental = ["θ", "ð"].includes(ipa);
+  const teeth = ["f", "v"].includes(ipa);
+  const round = [
+    "u",
+    "ʊ",
+    "ɔ",
+    "o",
+    "w",
+    "ʃ",
+    "ʒ",
+    "tʃ",
+    "dʒ",
+    "ɝ",
+    "ɚ",
+    "ɹ",
+  ].includes(ipa);
+  const open = ["a", "ɑ", "æ"].includes(ipa);
+  const height =
+    ipa === "ɪ"
+      ? 8
+      : closed
+        ? 1
+        : open
+          ? 23
+          : ["ɛ", "ɔ", "ʌ", "h", "e", "o"].includes(ipa)
+            ? 16
+            : teeth
+              ? 5
+              : 10;
+  const width =
+    ipa === "ɪ" ? 37 : round ? (ipa === "u" || ipa === "w" ? 18 : 27) : 44;
   return (
-    <svg
-      className="mouth"
-      viewBox="0 0 210 150"
-      role="img"
-      aria-label={"Sơ đồ nhìn nghiêng. " + s.tip}
-    >
-      <path
-        fill="#ffdfca"
-        d="M31 141V54Q46 5 137 6L163 39Q191 54 159 58L155 110Q159 130 106 130L96 141"
+    <svg viewBox="0 0 120 80" aria-hidden="true">
+      <defs>
+        <clipPath id={"gap-" + ipa}>
+          <ellipse cx="60" cy="40" rx={width} ry={height} />
+        </clipPath>
+      </defs>
+      <ellipse
+        cx="60"
+        cy="40"
+        rx={width}
+        ry={height}
+        fill="#682343"
+        stroke="#db5269"
+        strokeWidth="13"
       />
-      <path fill="#733754" d="M52 136V70Q67 25 150 60V94Q90 128 74 113V136Z" />
-      <path fill="white" d="M133 55L148 59V71H135ZM134 96V84H148V94Z" />
-      <path
-        fill="#fc8590"
-        d={`M68 123Q${back ? 59 : 77} ${back ? 30 : high ? 49 : 88} ${dental ? 159 : tip ? 129 : 126} ${dental ? 77 : tip ? 55 : high ? 65 : 96}Q123 115 83 116L81 129Z`}
-      />
-      <path
-        stroke="#cc526c"
-        strokeWidth="10"
-        strokeLinecap="round"
-        d={`M153 65l${round ? 18 : 7} ${lip ? 10 : 3}M153 92l${round ? 18 : 7} -${lip ? 13 : 3}`}
-      />
-      <path
-        stroke="#2383a5"
-        strokeWidth="3"
-        fill="none"
-        strokeDasharray="5 4"
-        d={s.index === 6 ? "M54 102Q46 23 163 48" : "M59 108Q62 56 116 76H198"}
-      />
+      {!closed && (
+        <g clipPath={"url(#gap-" + ipa + ")"}>
+          <rect
+            x="13"
+            y={33 - height}
+            width="94"
+            height={teeth ? 17 : 12}
+            fill="white"
+          />
+          <ellipse cx="60" cy={height + 44} rx="32" ry="13" fill="#f58091" />
+        </g>
+      )}
+      {dental && <ellipse cx="60" cy="45" rx="18" ry="9" fill="#ff95a0" />}
     </svg>
+  );
+}
+export function Mouth({ s }: { s: Sound }) {
+  const glide = s.index === 2;
+  const nasal = s.index === 6;
+  const back = ["k", "ɡ", "ŋ"].includes(s.ipa);
+  const contact = ["t", "d", "n", "l"].includes(s.ipa);
+  const near = ["s", "z"].includes(s.ipa);
+  const hiss = ["ʃ", "ʒ", "tʃ", "dʒ"].includes(s.ipa);
+  const dental = ["θ", "ð"].includes(s.ipa);
+  return (
+    <div role="img" aria-label={s.tip}>
+      <div className={"poses " + (glide ? "glide" : "")}>
+        <Pose ipa={glide ? s.ipa[0] : s.ipa} />
+        {glide && (
+          <>
+            →<Pose ipa={s.ipa[1]} />
+          </>
+        )}
+      </div>
+      {(back || contact || near || hiss || dental || s.ipa === "m") && (
+        <svg className="mouth" viewBox="0 0 210 142" aria-hidden="true">
+          <path
+            fill="#ffdfca"
+            d="M31 141V54Q46 5 137 6L163 39Q191 54 159 58L155 110Q159 130 106 130L96 141"
+          />
+          <path
+            fill="#733754"
+            d="M52 136V70Q67 25 150 60V94Q90 128 74 113V136Z"
+          />
+          <path fill="white" d="M133 55L148 59V71H135ZM134 96V84H148V94Z" />
+          <path
+            fill="#fc8590"
+            d={
+              "M68 123" +
+              (back
+                ? "Q50 58 78 48Q95 45 127 95"
+                : dental
+                  ? "Q71 77 160 73L160 81"
+                  : contact || near || hiss
+                    ? "Q82 89 " + (hiss ? "112 56" : near ? "129 61" : "129 53")
+                    : "Q89 86 126 96") +
+              "Q123 115 83 116L81 129Z"
+            }
+          />
+          <path
+            stroke="#cc526c"
+            strokeWidth="9"
+            strokeLinecap="round"
+            d={s.ipa === "m" ? "M153 65L164 78L153 92" : "M153 65h10M153 92h10"}
+          />
+          {(nasal || near || hiss || dental) && (
+            <path
+              stroke="#087593"
+              strokeWidth="3"
+              strokeLinecap="round"
+              fill="none"
+              d={
+                nasal
+                  ? "M54 112Q36 15 144 42L192 52M183 44L192 52L181 56"
+                  : "M167 78H201M193 71L201 78L193 85"
+              }
+            />
+          )}
+        </svg>
+      )}
+      <small>
+        {nasal
+          ? "Hơi ra qua mũi ↑"
+          : s.ipa === "l"
+            ? "Hơi qua hai bên lưỡi"
+            : s.index === 3 || s.index === 5
+              ? "Chặn rồi nhả hơi →"
+              : "Hơi qua miệng →"}
+      </small>
+    </div>
   );
 }

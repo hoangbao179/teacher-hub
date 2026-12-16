@@ -1,4 +1,5 @@
 /* global process, document, window, console, performance */
+import { recordings } from "../src/features/ipa/content/recordings.ts";
 import { chromium } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { preview } from "vite";
@@ -49,6 +50,14 @@ try {
     });
   });
   await page.addInitScript(() => {
+    window.players = [];
+    const Native = window.Audio;
+    window.Audio = class extends Native {
+      constructor() {
+        super();
+        window.players.push(this);
+      }
+    };
     const devices = window.navigator.mediaDevices;
     const get = devices.getUserMedia.bind(devices);
     devices.getUserMedia = async (options) => {
@@ -63,23 +72,48 @@ try {
   page.on("request", (r) => {
     if (/\.wasm|worker-|huggingface/.test(r.url()))
       requests.push(r.url().split("?")[0]);
-    if (r.method() === "POST") errors.push("unexpected POST");
+    if (!["GET", "HEAD", "OPTIONS"].includes(r.method()) || r.postData())
+      errors.push("unexpected data transfer");
   });
 
   page.setDefaultTimeout(10000);
   const button = (name) => page.getByRole("button", { name, exact: true });
-  for (const width of [360, 390, 430, 1440]) {
+  await page.goto(origin + "/hoc");
+  const levels = await page.evaluate(
+    async (words) => {
+      const ctx = new window.OfflineAudioContext(1, 1, 16000);
+      const result = [];
+      for (const word of words) {
+        const a = await ctx.decodeAudioData(
+          await (
+            await window.fetch("/ipa/En-us-" + word + ".ogg")
+          ).arrayBuffer(),
+        );
+        const samples = a.getChannelData(0);
+        const peak = samples.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+        const voiced = samples.filter((x) => Math.abs(x) > 0.01).length;
+        if (a.duration < 0.2 || a.duration > 3 || peak < 0.03 || voiced < 250)
+          result.push([word, a.duration, peak, voiced]);
+      }
+      return result;
+    },
+    [...recordings],
+  );
+  assert.deepEqual(levels, []);
+  for (const width of [360, 375, 390, 393, 400, 412, 430, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const section of [
       "",
       "/chart",
       "/sound/cat",
       "/practice",
+      "/games",
 
       "/progress",
     ]) {
       await page.goto(origin + (section ? "/hoc/ipa" + section : "/hoc"));
       await page.locator(".lab h1").waitFor();
+      if (section === "/games") await button("Ghép âm với từ · 5 câu").click();
       await page.evaluate(() => document.fonts.ready);
       assert.ok(
         await page.evaluate(
@@ -92,14 +126,13 @@ try {
       );
       if (
         process.env.SCREENSHOT_MODE === "review" &&
-        [360, 1440].includes(width) &&
-        ["", "/sound/cat", "/practice"].includes(section)
+        [360, 1440].includes(width)
       )
         await page.screenshot({
           animations: "disabled",
           path: path.resolve(
             root,
-            "../.artifacts/simplify/review/" +
+            "../.artifacts/ipa-v2/review/" +
               width +
               (section.replaceAll("/", "-") || "-home") +
               ".png",
@@ -107,12 +140,53 @@ try {
         });
     }
   }
+  await page.goto(origin + "/hoc/ipa/sound/cat");
+  await button("Hoàn thành bài").click();
+  await page.locator(".lab nav a").first().click();
+  await page.getByRole("link", { name: /Học tiếp/ }).click();
+  await page.waitForURL("**/sound/cat");
+  for (const rate of [1, 0.75, 1.25]) {
+    await page.getByLabel("Tốc độ nghe").selectOption(String(rate));
+    await button("Nghe từ").click();
+    assert.equal(
+      await page.evaluate(() => window.players.at(-1).playbackRate),
+      rate,
+    );
+    await button("cat").click();
+    assert.ok(
+      await page.evaluate(() =>
+        window.players.slice(0, -1).every((a) => a.paused),
+      ),
+    );
+  }
+  await page.getByRole("link", { name: /Bài sau/ }).click();
+  await page.waitForURL("**/sound/hot");
+  await button("hot").waitFor();
+  assert.equal(await page.getByLabel("Tốc độ nghe").inputValue(), "1.25");
+  assert.ok(await page.evaluate(() => window.players.every((a) => a.paused)));
+  await page.goto(origin + "/hoc/ipa/games");
+  await button("Nghe và chọn hình · 5 câu").click();
+  await button("Nghe câu đố").click();
+  await page.locator(".option:enabled").first().waitFor();
+  await button("Chọn trò khác").click();
+  await button("Đôi tai tinh · 5 câu").click();
+  for (let i = 0; i < 5; i++) {
+    await button("Nghe câu đố").click();
+    const word = await page.evaluate(
+      () => window.players.at(-1).src.split("En-us-")[1].split(".")[0],
+    );
+    await button(word).click();
+    await button(i === 4 ? "Xem kết quả" : "Câu tiếp").click();
+  }
+  await page.getByText("5/5 câu", { exact: false }).waitFor();
+  await page.goto(origin + "/hoc/ipa/progress");
+  await page.getByText(/Đôi tai tinh · 5/).waitFor();
   await page.goto(origin + "/hoc/ipa/sound/unknown");
   await page.getByText(/Không tìm thấy âm/).waitFor();
-  for (const path of ["/hoc/ipa", "/hoc/ipa/games", "/hoc/lop-1/old/quiz"]) {
+  for (const path of ["/hoc/ipa", "/hoc/lop-1/old/quiz"]) {
     await page.goto(origin + path);
     await page.getByTestId("ipa-home").waitFor();
-    assert.equal(await page.locator(".tiles a").count(), 3);
+    assert.equal(await page.locator(".tiles a").count(), 4);
   }
   await page.evaluate(() =>
     window.localStorage.setItem(
@@ -142,11 +216,13 @@ try {
   await button("Xóa tiến độ").click();
   await page.getByText(/chưa có điểm/).waitFor();
   await page.goto(origin + "/hoc/ipa/practice?word=cat");
+  await button("Nghe mẫu").click();
   await button("Bắt đầu thu").click();
+  assert.ok(await page.evaluate(() => window.players.every((a) => a.paused)));
   await page.locator(".live").waitFor();
   await page.waitForTimeout(2200);
   await page.locator(".live").click();
-  await page.locator("audio").waitFor();
+  await button("Nghe lại bản thu").waitFor();
   assert.equal(await page.evaluate(() => window.testStream.active), false);
   assert.deepEqual(requests, []);
   if (clip) {
@@ -176,8 +252,9 @@ try {
     });
     console.log("UI timer ticks (50ms)", ticks);
     assert.ok(ticks > 0);
+    await page.locator("summary").click();
     await page.getByRole("button", { name: /^\/æ\// }).click();
-    await page.locator("audio").evaluate((a) => a.pause());
+    await page.waitForFunction(() => window.players.at(-1).paused);
     assert.equal(
       await page.evaluate(
         async () =>
@@ -199,6 +276,13 @@ try {
     console.log("Cached model ms", Math.round(performance.now() - warm));
     await page.getByText(/Lượt trước/).waitFor();
   }
+  await page.evaluate(() => {
+    window.navigator.mediaDevices.getUserMedia = () =>
+      Promise.reject(new Error("denied"));
+  });
+  await button("Thu lại").click();
+  await page.getByText(/Không mở được micro/).waitFor();
+  assert.equal(await button("Nghe lại bản thu").count(), 0);
   await page.locator(".lab nav a").first().click();
   await page.getByTestId("ipa-home").waitFor();
   assert.equal(page.workers().length, 0);
@@ -215,6 +299,30 @@ try {
   });
   await button("Bắt đầu thu").click();
   await page.getByText(/Không mở được micro/).waitFor();
+  await page.reload();
+  await button("Bắt đầu thu").click();
+  await page.locator(".live").waitFor();
+  await button("Câu").click();
+  await page.waitForFunction(() => !window.testStream.active);
+  await page.evaluate(() => {
+    const get = window.navigator.mediaDevices.getUserMedia;
+    window.navigator.mediaDevices.getUserMedia = async (options) => {
+      await new Promise((resolve) => {
+        window.allowMic = resolve;
+      });
+      return get(options);
+    };
+  });
+  await button("Bắt đầu thu").click();
+  await page.waitForFunction(() => !!window.allowMic);
+  await button("Từ").click();
+  await page.evaluate(() => {
+    window.testStream = null;
+    window.allowMic();
+  });
+  await page.waitForFunction(
+    () => window.testStream && !window.testStream.active,
+  );
   assert.deepEqual(errors, []);
   console.log("IPA browser checks passed");
 } finally {
