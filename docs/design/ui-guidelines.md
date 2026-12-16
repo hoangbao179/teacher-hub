@@ -8,11 +8,44 @@
   mức bình tĩnh, ít trang trí hơn; palette Admin không thay thế quy tắc riêng của Homepage.
 - Copy ngắn, thân thiện và chính xác; không dùng dữ liệu/testimonial chưa xác minh.
 
+## Thiết kế theo người dùng
+
+- **IPA và học tập** dành cho lớp 1–9, đặc biệt chú trọng trẻ tiểu học. Dùng
+  chữ lớn dễ đọc, minh họa sinh động, nhân vật đồng hành nhất quán và màu vui
+  vừa phải. Chia bài ngắn, thao tác rõ, phản hồi tích cực dễ hiểu. Dùng tương tác
+  như trò chơi khi giúp học tốt hơn. Giữ nét vui, thân thiện và chỉn chu mà học
+  sinh lớn vẫn thấy phù hợp. Tránh bố cục dashboard người lớn.
+- **Homepage** thể hiện nét riêng của Lớp học cô Vy qua nội dung và hình ảnh lớp
+  học, tạo tin tưởng cho phụ huynh bằng cách trình bày gần gũi, chuyên nghiệp.
+  Tránh mẫu landing page SaaS chung chung.
+- **Tủ sách** lấy bìa sách và trải nghiệm đọc làm trọng tâm. Giữ bố cục thư viện
+  thoáng, dễ duyệt, trang trí không lấn át sách.
+- **Admin** ưu tiên hoàn thành thao tác nhanh, rõ ràng, nhất quán và chuyên nghiệp.
+  Hạn chế chuyển động và trang trí.
+
+## Kiểm tra trực quan
+
+Với thay đổi đáng kể, xem ở 390 và 1440 px, thêm 360 px khi có nguy cơ tràn
+và tablet khi có breakpoint riêng. Với sửa nhỏ, chọn màn hình và kích thước
+chịu tác động. Sau khi sửa, chỉ kiểm tra lại phần và trạng thái liên quan.
+
+- Xác định một điểm nhấn chính, phân cấp chữ rõ, bố cục cân đối, màu có hệ thống.
+  So căn lề, khoảng trắng, tỷ lệ ảnh và tính nhất quán giữa các màn hình.
+  Kiểm tra chữ xuống dòng, nội dung bị cắt và tràn ngang.
+- Thử thao tác chạm, bàn phím, focus, hover và phản hồi khi kích hoạt. Kiểm tra
+  độ tương phản, nhãn truy cập và các trạng thái đang tải, trống, lỗi khi áp dụng.
+  Không để nút giả hay chức năng giữ chỗ.
+- Tránh nội dung dày đặc, section lặp cùng bố cục, biến mọi trang thành dashboard,
+  lạm dụng card hoặc lồng card, quá nhiều viền, bóng, badge, gradient tùy tiện,
+  icon vô nghĩa và animation thuần trang trí. Chỉ bo góc, thêm bóng và tô pastel
+  chưa đủ để coi là redesign.
+
 ## Responsive
 
-Review bắt buộc ở 360, 375, 390, 393, 400, 412 và 430 px, cộng tablet và desktop.
+Khi rà soát responsive toàn diện, kiểm tra đủ 360, 375, 390, 393, 400, 412 và
+430 px, cộng tablet và desktop.
 Mobile là ưu tiên: cards/lists thay bảng rộng, touch target tối thiểu 44 px, sticky
-action không che nội dung. Admin chỉ dùng sidebar từ 1200 px; tablet dùng layout
+action không che nội dung. Admin legacy chỉ dùng sidebar từ 1200 px, tablet dùng layout
 full-width và bottom navigation.
 Admin desktop phân loại chiều rộng theo mục đích thay vì kéo mọi màn hình cùng cỡ:
 FORM khoảng 620 px, DETAIL khoảng 920 px, OPERATION khoảng 1080 px, CONTENT khoảng
@@ -54,6 +87,20 @@ trên màn hình hẹp.
 - Ảnh chỉ để trang trí dùng `alt=""` và `aria-hidden="true"`; không đặt text quan
   trọng trong ảnh và không dùng ảnh handoff thay icon từ `@mui/icons-material`.
 
+### Nguồn và chất lượng hình ảnh
+
+Khi cần mascot, minh họa hoặc ảnh nền, ưu tiên công cụ tạo ảnh khả dụng như
+ImageGen. Có thể dùng SVG tự thiết kế, minh họa có giấy phép hợp lệ hoặc asset
+user cung cấp. Không mặc định thay minh họa bằng icon MUI hay emoji. Giữ phong
+cách đồng nhất, chọn ảnh giúp hiểu nội dung và tối ưu dung lượng. Không sao chép
+mascot, nhận diện thương hiệu khác hay dùng ảnh không rõ quyền sử dụng.
+Phải kiểm chứng độ chính xác chuyên môn trước khi dùng ảnh AI để dạy học,
+đặc biệt về giải phẫu khẩu hình IPA.
+
+Chỉ đưa asset thực sự dùng trong sản phẩm vào source. Với Homepage, theo
+[hướng dẫn thay media](../content/replacing-public-media.md). Mockup, screenshot
+và ảnh kiểm tra tạm tuân theo [mục 8 của AGENTS.md](../../AGENTS.md#8-screenshot-và-artifact).
+
 ## Motion
 
 Motion phải tiết chế, không có animation liên tục gây phân tâm.
@@ -64,7 +111,8 @@ bình thường khi `prefers-reduced-motion: reduce`.
 
 ## Navigation
 
-Mobile bottom navigation có năm mục: Hôm nay, Lịch, Lớp học, Học phí, Học sinh.
+Chỉ khi `LEGACY_ADMIN_ENABLED = true`, mobile bottom navigation của Admin có
+năm mục: Hôm nay, Lịch, Lớp học, Học phí, Học sinh.
 Nhãn luôn một dòng, vùng bấm bằng nhau và cộng safe-area bottom. Sticky button nằm
 trên navigation. Desktop sidebar giữ cùng thứ tự/nhãn tại breakpoint phù hợp.
 
