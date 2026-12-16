@@ -138,6 +138,50 @@ Giữ nguyên footer này trừ khi user yêu cầu trực tiếp:
 Chỉ thay media Homepage qua cấu hình và hướng dẫn trong
 `docs/content/replacing-public-media.md`; không đổi business logic khi đổi media.
 
+### Design-first UI/UX workflow
+
+Với mọi task UI/UX, kể cả layout, typography, animation, responsive, design system
+và tinh chỉnh thị giác, kết hợp góc nhìn thiết kế sản phẩm và kỹ thuật frontend.
+Chủ động kiểm tra danh sách skill và công cụ của phiên, đọc hướng dẫn và dùng
+skill phù hợp nhất, kết hợp nếu bổ trợ nhau. Không chờ user nhắc. Ví dụ khi có:
+
+- `build-web-apps:frontend-app-builder` cho giao diện mới hoặc redesign.
+- `build-web-apps:frontend-testing-debugging` cho tinh chỉnh và kiểm tra trên browser.
+- `imagegen` cho mockup và minh họa khi cần.
+
+Xác minh công cụ phụ thuộc trước khi dùng. Nếu thiếu, nêu rõ giới hạn và tiếp tục
+thủ công theo [UI guidelines](docs/design/ui-guidelines.md). Chỉ báo đã dùng
+skill khi thực sự áp dụng. Giữ thứ tự nguồn ở mục 2 và quy trình ở mục 4.
+
+Với giao diện mới hoặc redesign đáng kể:
+
+1. Xác định người dùng và mục tiêu sản phẩm. Mở giao diện hiện tại hoặc luồng
+   liên quan trên browser, chỉ ra vấn đề về bố cục, chữ, màu, ảnh và tương tác.
+2. Xây dựng ý tưởng và định hướng thị giác (art direction). Khi công cụ hỗ trợ,
+   tạo 2–3 mockup khác biệt để chọn hướng. Trình user duyệt trước khi triển khai
+   redesign lớn. Nếu đã có thiết kế tham chiếu từ user hoặc hướng đã duyệt,
+   bám theo đó, bỏ qua việc tạo phương án và xin duyệt lại khi không cần.
+3. Triển khai theo thiết kế đã chọn. Mở lại giao diện thực tế, đối chiếu với
+   tham chiếu, tự sửa sai lệch rồi xem lại phần bị ảnh hưởng.
+4. Kiểm thử theo mục 7 và chỉ commit theo mục 10 khi đạt yêu cầu.
+
+Mọi thay đổi UI/UX đáng kể phải được **xem trực tiếp** trên browser hoặc qua ảnh
+chụp giao diện chạy thật bằng browser tool, Playwright Interactive hoặc Playwright.
+Áp dụng [checklist trực quan](docs/design/ui-guidelines.md#kiểm-tra-trực-quan)
+và mục 8. Đọc code, tạo ảnh mà không xem hoặc test xanh chưa đủ. Nếu bị chặn,
+báo phần chưa kiểm chứng, không kết luận visual review PASS.
+
+Chỉ hoàn tất redesign khi đã kiểm tra trực quan, có định hướng và bản sắc rõ,
+phù hợp người dùng, bố cục và chữ có chủ đích, đúng thiết kế đã duyệt nếu có,
+responsive đúng, không còn lỗi thẩm mỹ rõ ràng hay hồi quy chức năng trong phạm vi.
+Sửa nhỏ như spacing, typo, một màu hoặc lỗi responsive cục bộ chỉ kiểm tra phần
+liên quan, không bắt buộc mockup, duyệt lại hay chạy toàn bộ suite.
+
+Skill và browser tool chỉ dùng khi phát triển. Giữ ngân sách VPS ở mục 1, giữ MUI,
+không tự chuyển sang Tailwind, shadcn/ui hay framework khác, không thêm dependency
+cho hiệu ứng nhỏ. Task chỉ về UI không đổi backend, database, auth, nghiệp vụ
+hoặc deployment.
+
 ## 4. Lean workflow
 
 Trước khi sửa:
