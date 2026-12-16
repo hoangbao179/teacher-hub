@@ -105,7 +105,7 @@ try {
     for (const section of [
       "",
       "/chart",
-      "/sound/cat",
+      "/sound/sheep",
       "/practice",
       "/games",
 
@@ -132,7 +132,7 @@ try {
           animations: "disabled",
           path: path.resolve(
             root,
-            "../.artifacts/ipa-v2/review/" +
+            "../.artifacts/ipa-chart/review/" +
               width +
               (section.replaceAll("/", "-") || "-home") +
               ".png",
@@ -141,12 +141,28 @@ try {
     }
   }
   await page.goto(origin + "/hoc/ipa/sound/cat");
+  await page.route("https://www.youtube-nocookie.com/**", (r) =>
+    r.fulfill({ body: "", contentType: "text/html" }),
+  );
+  assert.equal(await page.locator(".ipa-player").count(), 0);
+  await page.getByRole("button", { name: /Xem video/ }).click();
+  assert.match(
+    await page.locator(".ipa-player").getAttribute("src"),
+    /embed\/mynucZiy-Ug/,
+  );
+  await button("Đóng video").click();
+  await page.locator(".ipa-player").waitFor({ state: "detached" });
   await button("Hoàn thành bài").click();
   await page.locator(".lab nav a").first().click();
   await page.getByRole("link", { name: /Học tiếp/ }).click();
   await page.waitForURL("**/sound/cat");
   for (const rate of [1, 0.75, 1.25]) {
-    await page.getByLabel("Tốc độ nghe").selectOption(String(rate));
+    await button(
+      { 1: "Bình thường", 0.75: "Chậm", 1.25: "Nhanh" }[rate] +
+        " " +
+        rate +
+        "×",
+    ).click();
     await button("Nghe từ").click();
     assert.equal(
       await page.evaluate(() => window.players.at(-1).playbackRate),
@@ -162,7 +178,10 @@ try {
   await page.getByRole("link", { name: /Bài sau/ }).click();
   await page.waitForURL("**/sound/hot");
   await button("hot").waitFor();
-  assert.equal(await page.getByLabel("Tốc độ nghe").inputValue(), "1.25");
+  assert.equal(
+    await button("Nhanh 1.25×").getAttribute("aria-pressed"),
+    "true",
+  );
   assert.ok(await page.evaluate(() => window.players.every((a) => a.paused)));
   await page.goto(origin + "/hoc/ipa/games");
   await button("Nghe và chọn hình · 5 câu").click();
@@ -181,6 +200,11 @@ try {
   await page.getByText("5/5 câu", { exact: false }).waitFor();
   await page.goto(origin + "/hoc/ipa/progress");
   await page.getByText(/Đôi tai tinh · 5/).waitFor();
+  await page.goto(origin + "/hoc/ipa/chart");
+  await button("Phụ âm · 24").click();
+  assert.equal(await page.locator(".phoneme").count(), 24);
+  await button("Nguyên âm · 17").click();
+  assert.equal(await page.locator(".phoneme").count(), 17);
   await page.goto(origin + "/hoc/ipa/sound/unknown");
   await page.getByText(/Không tìm thấy âm/).waitFor();
   for (const path of ["/hoc/ipa", "/hoc/lop-1/old/quiz"]) {

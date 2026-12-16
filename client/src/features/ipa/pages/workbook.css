@@ -1,0 +1,359 @@
+.lab .chart-title h1 {
+  margin: 0;
+  font-size: clamp(29px, 4vw, 40px);
+}
+.lab .chart-title p {
+  margin: 6px 0 20px;
+  color: #465968;
+}
+.lab .chart-tools,
+.lab .compare,
+.lab .lesson-label,
+.ipa-video-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lab .chart-tools {
+  margin: 22px 0 32px;
+}
+.lab .families,
+.lab .pace {
+  display: inline-flex;
+  background: #e4efee;
+  padding: 4px;
+  border-radius: 18px;
+  gap: 3px;
+  max-width: 100%;
+}
+.lab .MuiToggleButtonGroup-root button.MuiToggleButton-root {
+  flex: auto;
+  white-space: nowrap;
+  border: 0;
+  margin: 0;
+  line-height: 1.25;
+  text-transform: none;
+  letter-spacing: 0;
+  background: transparent;
+  color: #385458;
+  min-height: 44px;
+  border-radius: 14px;
+  padding: 8px 15px;
+  transform: none;
+}
+.lab .MuiToggleButtonGroup-root button.Mui-selected[aria-pressed="true"] {
+  background: #086d67;
+  color: white;
+  box-shadow: 0 2px 3px #15555424;
+}
+.lab .pace button.MuiToggleButton-root {
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 12px;
+  font-size: 13px;
+  min-width: 68px;
+}
+.lab .pace button span {
+  font-size: 12px;
+  font-weight: 500;
+}
+.lab .family {
+  --ink: #086e68;
+  --wash: #e6f7f2;
+  margin-bottom: 32px;
+}
+.lab .family:is(.family-1, .family-4, .family-7) {
+  --ink: #804517;
+  --wash: #fff1d8;
+}
+.lab .family:is(.family-2, .family-5) {
+  --ink: #6641a3;
+  --wash: #efeaff;
+}
+.lab .family h2 {
+  font-size: 21px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lab .family h2 span {
+  font-size: 13px;
+  letter-spacing: 0;
+  color: #536676;
+  font-weight: 600;
+}
+.lab .family .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 164px), 1fr));
+  gap: 14px;
+}
+.lab .phoneme {
+  position: relative;
+}
+.lab .phoneme a {
+  background: #fff;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  justify-items: start;
+  padding: 16px 13px;
+  text-align: left;
+  border-radius: 22px;
+  border: 1px solid #d7e7e5;
+  box-shadow: 0 3px #dbeae8;
+  color: #212c46;
+}
+.lab .phoneme a:hover {
+  border-color: var(--ink);
+  background: white;
+}
+.lab .phoneme strong {
+  font:
+    700 34px Arial,
+    sans-serif;
+  color: var(--ink);
+}
+.lab .phoneme img {
+  grid-area: 1/2;
+  width: clamp(48px, 6vw, 62px);
+  height: auto;
+}
+.lab .phoneme a span {
+  grid-column: 1/-1;
+  font-size: 17px;
+  line-height: 32px;
+}
+.lab .phoneme small:empty {
+  display: none;
+}
+.lab .phoneme small:not(:empty) {
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  background: var(--wash);
+  color: var(--ink);
+  padding: 0 7px;
+  border-radius: 9px;
+}
+.lab .phoneme button {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  background: var(--wash);
+  color: var(--ink);
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+.lab .lesson-label {
+  font-weight: 700;
+  color: #47636a;
+  margin: 0 0 14px;
+}
+.lab .workbook {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  background: white;
+  border-radius: 30px;
+  border: 1px solid #d6e7e4;
+  box-shadow: 0 5px #deeeeb;
+}
+.lab .listen-page,
+.lab .guide {
+  padding: clamp(18px, 3vw, 36px);
+  min-width: 0;
+}
+.lab .listen-page {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: #fff5db;
+  border-radius: 30px 0 0 30px;
+}
+.lab .word-art {
+  width: 100%;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+}
+.lab .word-art img {
+  width: 42%;
+  max-width: 160px;
+  height: auto;
+}
+.lab .word-art h1 {
+  font:
+    bold clamp(50px, 7vw, 86px) Arial,
+    sans-serif;
+  margin: 0;
+  color: #43325e;
+}
+.lab .listen-page h2 {
+  font-size: 32px;
+  margin: 18px 0 0;
+}
+.lab .listen-page h2 span {
+  font-size: 21px;
+  font-weight: 500;
+  color: #624f46;
+}
+.lab .listen-page p {
+  margin: 4px 0 16px;
+  font-size: 18px;
+}
+.lab .listen-page > button {
+  background: #6642bf;
+  color: white;
+  border: none;
+  padding: 12px 28px;
+  font-size: 17px;
+  margin-bottom: 16px;
+  border-radius: 28px;
+}
+.lab .listen-page .pace {
+  background: #fffdf4;
+}
+.lab .workbook details {
+  margin: 10px 0 0;
+}
+.lab .workbook summary {
+  color: #583c99;
+}
+.lab .guide h2 {
+  margin: 0 0 16px;
+}
+.lab .guide .film {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 18px;
+  padding: 0;
+  background: #294963;
+  overflow: hidden;
+  border: none;
+}
+.lab .film img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+.lab .film span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  background: #19243ded;
+  color: #fff;
+  padding: 8px 15px;
+  border-radius: 30px;
+  align-self: flex-end;
+  margin: 12px;
+}
+.lab .guide small {
+  color: #576974;
+  font-weight: 500;
+}
+.lab .guide ol {
+  counter-reset: instruction;
+  padding: 0;
+  list-style: none;
+  margin-bottom: 0;
+}
+.lab .guide li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+.lab .guide li:before {
+  counter-increment: instruction;
+  content: counter(instruction);
+  text-align: center;
+  flex: 0 0 28px;
+  line-height: 28px;
+  background: #e0f6ed;
+  border-radius: 50%;
+  color: #076959;
+  font-weight: bold;
+}
+.lab .guide details {
+  text-align: center;
+}
+.lab .guide summary {
+  text-align: left;
+}
+.lab .compare {
+  margin: 24px 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #d1e4e2;
+}
+.lab .compare div {
+  display: flex;
+  gap: 8px;
+}
+.lab .attribution a {
+  font-size: 12px;
+  background: none;
+  color: #526573;
+  border: 0;
+  padding: 4px 10px;
+  text-decoration: underline;
+  font-weight: 500;
+}
+.ipa-video-bar {
+  padding: 8px 12px 8px 20px;
+  font-weight: 700;
+  color: #393054;
+  min-height: 48px;
+}
+.ipa-player {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 0;
+  min-height: 200px;
+}
+@media (max-width: 740px) {
+  .lab .workbook {
+    grid-template-columns: 100%;
+  }
+  .lab .listen-page {
+    border-radius: 30px 30px 0 0;
+  }
+  .lab .chart-tools > * {
+    width: 100%;
+  }
+  .lab .family .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+  .lab .phoneme a {
+    padding: 12px 10px;
+    gap: 8px 2px;
+  }
+  .lab .phoneme strong {
+    font-size: 29px;
+  }
+  .lab .phoneme button {
+    bottom: 6px;
+    right: 6px;
+  }
+  .lab .word-art img {
+    max-width: 108px;
+  }
+  .lab .option img {
+    width: 46px;
+    height: 46px;
+  }
+}

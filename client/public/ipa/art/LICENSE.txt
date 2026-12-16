@@ -1,0 +1,65 @@
+    MIT License
+
+    Copyright (c) Microsoft Corporation.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE
+
+
+https://raw.githubusercontent.com/microsoft/fluentui-emoji/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/
+sheep.svg = assets/Ewe/Color/ewe_color.svg
+ship.svg = assets/Passenger ship/Color/passenger_ship_color.svg
+bed.svg = assets/Bed/Color/bed_color.svg
+cat.svg = assets/Cat face/Color/cat_face_color.svg
+hot.svg = assets/Fire/Color/fire_color.svg
+ball.svg = assets/Soccer ball/Color/soccer_ball_color.svg
+full.svg = assets/Battery/Color/battery_color.svg
+pool.svg = assets/Person swimming/Default/Color/person_swimming_color_default.svg
+cup.svg = assets/Hot beverage/Color/hot_beverage_color.svg
+about.svg = assets/Speech balloon/Color/speech_balloon_color.svg
+bird.svg = assets/Bird/Color/bird_color.svg
+teacher.svg = assets/Teacher/Default/Color/teacher_color_default.svg
+rain.svg = assets/Cloud with rain/Color/cloud_with_rain_color.svg
+kite.svg = assets/Kite/Color/kite_color.svg
+boy.svg = assets/Boy/Default/Color/boy_color_default.svg
+cow.svg = assets/Cow face/Color/cow_face_color.svg
+boat.svg = assets/Sailboat/Color/sailboat_color.svg
+pen.svg = assets/Fountain pen/Color/fountain_pen_color.svg
+bat.svg = assets/Bat/Color/bat_color.svg
+ten.svg = assets/Keycap 10/Color/keycap_10_color.svg
+day.svg = assets/Sun/Color/sun_color.svg
+key.svg = assets/Key/Color/key_color.svg
+go.svg = assets/Person running/Default/Color/person_running_color_default.svg
+fan.svg = assets/Folding hand fan/Color/folding_hand_fan_color.svg
+van.svg = assets/Delivery truck/Color/delivery_truck_color.svg
+thin.svg = assets/Straight ruler/Color/straight_ruler_color.svg
+then.svg = assets/Right arrow/Color/right_arrow_color.svg
+sip.svg = assets/Cup with straw/Color/cup_with_straw_color.svg
+zip.svg = assets/Zipper-mouth face/Color/zipper-mouth_face_color.svg
+shoe.svg = assets/Running shoe/Color/running_shoe_color.svg
+vision.svg = assets/Eye/Color/eye_color.svg
+hat.svg = assets/Top hat/Color/top_hat_color.svg
+chin.svg = assets/Thinking face/Color/thinking_face_color.svg
+jam.svg = assets/Strawberry/Color/strawberry_color.svg
+map.svg = assets/World map/Color/world_map_color.svg
+net.svg = assets/Goal net/Color/goal_net_color.svg
+sing.svg = assets/Microphone/Color/microphone_color.svg
+light.svg = assets/Light bulb/Color/light_bulb_color.svg
+red.svg = assets/Red circle/Color/red_circle_color.svg
+wet.svg = assets/Sweat droplets/Color/sweat_droplets_color.svg
+yes.svg = assets/Thumbs up/Default/Color/thumbs_up_color_default.svg

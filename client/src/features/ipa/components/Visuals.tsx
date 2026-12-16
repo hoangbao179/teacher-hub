@@ -1,3 +1,4 @@
+import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 import { VolumeUp, Stop } from "@mui/icons-material";
 import { useId } from "react";
 import { useAudio } from "../audio/play";
@@ -54,16 +55,31 @@ export function Listen({
 export function Speed() {
   const { audio, rate, locked } = useAudio();
   return (
-    <select
+    <ToggleButtonGroup
+      className="pace"
+      exclusive
       aria-label="Tốc độ nghe"
       value={rate}
       disabled={locked}
-      onChange={(e) => audio.speed(Number(e.target.value))}
+      onChange={(_, value: number | null) => {
+        if (value !== null) audio.speed(value);
+      }}
     >
-      <option value={0.75}>Chậm ×0,75</option>
-      <option value={1}>Bình thường ×1</option>
-      <option value={1.25}>Nhanh ×1,25</option>
-    </select>
+      {[
+        [0.75, "Chậm"],
+        [1, "Bình thường"],
+        [1.25, "Nhanh"],
+      ].map(([value, title]) => (
+        <ToggleButton
+          key={value}
+          value={value}
+          aria-label={title + " " + value + "×"}
+        >
+          {title}
+          <span>{String(value).replace(".", ",")}×</span>
+        </ToggleButton>
+      ))}
+    </ToggleButtonGroup>
   );
 }
 export function AudioNotice() {

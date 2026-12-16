@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { Select, MenuItem } from "@mui/material";
 import { Mic, Stop } from "@mui/icons-material";
 import type { SentenceScore } from "pronunciada";
 import { createProvider } from "../ai/provider";
@@ -22,17 +23,28 @@ export function Practice(props: Activity) {
     <div className="studio">
       <h1>Phòng luyện nói</h1>
       <div className="row practice-modes">
-        <select
-          aria-label="Chọn âm"
+        <Select
+          size="small"
+          inputProps={{ "aria-label": "Chọn âm" }}
+          sx={{
+            borderRadius: 4,
+            bgcolor: "white",
+            minHeight: 46,
+            textAlign: "left",
+            minWidth: 156,
+          }}
+          MenuProps={{
+            slotProps: { paper: { sx: { maxHeight: 320, borderRadius: 3 } } },
+          }}
           value={props.sound.word}
           onChange={(e) => setQuery({ word: e.target.value })}
         >
           {sounds.map((s) => (
-            <option key={s.word} value={s.word}>
+            <MenuItem key={s.word} value={s.word}>
               /{s.ipa}/ · {s.word}
-            </option>
+            </MenuItem>
           ))}
-        </select>
+        </Select>
         {modes.map((mode, i) => (
           <button
             key={mode}

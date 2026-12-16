@@ -1,4 +1,4 @@
-﻿import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   Link,
   Navigate,
@@ -162,7 +162,12 @@ export default function IpaLab() {
                 path="chart"
                 element={
                   <>
-                    <h1>Bảng IPA</h1>
+                    <header className="chart-title">
+                      <h1>Bảng âm IPA</h1>
+                      <p>
+                        Chạm vào loa để nghe từ. Chọn hình để khám phá cách đọc.
+                      </p>
+                    </header>
                     <Chart history={history} />
                   </>
                 }
@@ -196,9 +201,12 @@ export default function IpaLab() {
                 }
               />
             </Routes>
-            <p>
+            <p className="attribution">
               <a href="/ipa/credits.txt" target="_blank" rel="noreferrer">
-                Nguồn bản đọc · Wikimedia Commons
+                Bản đọc · Wikimedia Commons
+              </a>
+              <a href="/ipa/art/LICENSE.txt" target="_blank" rel="noreferrer">
+                Hình · Microsoft Fluent Emoji
               </a>
             </p>
           </main>

@@ -1,4 +1,5 @@
-﻿@import "./journey.css";
+@import "./workbook.css";
+@import "./journey.css";
 .lab {
   max-width: 1060px;
   margin: 0 auto;
@@ -28,7 +29,7 @@
   font-weight: 700;
   color: #604794;
 }
-.lab :is(a, button, select) {
+.lab :is(a, button) {
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -119,21 +120,8 @@
   max-width: 132px;
   animation: ipa-arrive 0.4s ease-out;
 }
-.lab .grid,
-.lab .split {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-}
-.lab .split {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-}
-.lab .grid {
-  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
-  gap: 10px;
-}
+
 .lab .tile,
-.lab .sound,
 .lab .panel {
   border: 1px solid #e3dcf1;
   border-radius: 24px;
@@ -187,28 +175,7 @@
   font-weight: 500;
   font-size: 13px;
 }
-.lab .sound {
-  display: flex;
-  align-items: center;
-  padding: 6px;
-  gap: 4px;
-}
-.lab .sound a {
-  flex: 1;
-  flex-direction: column;
-  border: none;
-  gap: 0;
-  background: transparent;
-  padding: 6px;
-}
-.lab .sound strong {
-  font:
-    bold 30px Arial,
-    sans-serif;
-}
-.lab .sound button {
-  padding: 7px;
-}
+
 .lab .mouth {
   width: 200px;
   max-width: 100%;
@@ -262,11 +229,11 @@
     transform: translateY(6px);
   }
 }
-.lab .practice-modes select {
+.lab .practice-modes .MuiInputBase-root {
   max-width: 100%;
 }
 @media (max-width: 610px) {
-  .lab .practice-modes select {
+  .lab .practice-modes .MuiInputBase-root {
     width: 100%;
   }
   .lab .practice-modes button {
@@ -295,11 +262,8 @@
   .lab .row {
     gap: 6px;
   }
-  .lab :is(button, select) {
+  .lab :is(button) {
     padding: 9px;
-  }
-  .lab .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {

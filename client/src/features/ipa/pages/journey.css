@@ -1,4 +1,4 @@
-﻿.lab .begin {
+.lab .begin {
   margin-top: 18px;
 }
 .lab .banner {
@@ -19,39 +19,9 @@
   accent-color: #167962;
   margin: 8px 0 16px;
 }
-.lab .picture {
-  display: inline-grid;
-  place-items: center;
-  background: #fff;
-  border-radius: 50%;
-  width: 1.65em;
-  height: 1.65em;
-  font-size: 30px;
-  color: #23789b;
-  line-height: 1;
-}
-.lab .pic-red {
-  color: #c33044;
-}
-.lab .pic-light,
-.lab .pic-day {
-  color: #bf7300;
-}
-.lab .model {
-  text-align: center;
-}
-.lab .model .row,
+
 .lab .poses {
   justify-content: center;
-}
-.lab .model h1 {
-  font: bold clamp(54px, 8vw, 84px) Arial;
-  margin: 0;
-}
-.lab .model .picture {
-  font-size: 54px;
-}
-.lab .poses {
   display: flex;
   align-items: center;
   font-size: 28px;
@@ -79,11 +49,7 @@
   font-size: 18px;
   flex: 1;
 }
-.lab .chapter {
-  padding: 12px 16px;
-  border-left: 6px solid #7652ba;
-  background: #f3edff;
-}
+
 .lab .notice {
   position: sticky;
   top: 80px;
@@ -120,9 +86,7 @@
   .lab .banner .mascot {
     width: 28%;
   }
-  .lab .model .picture {
-    font-size: 42px;
-  }
+
   .lab .option {
     padding: 7px;
   }

@@ -196,3 +196,18 @@ test("journey keeps v1 history independent of games", () => {
   assert.equal(data.last, "ship");
   assert.deepEqual(data.games, { pairs: 5 });
 });
+
+import { lessons } from "../src/features/ipa/content/videos.ts";
+import { existsSync } from "node:fs";
+test("every chart entry has local artwork and a distinct video lesson", () => {
+  const ids = sounds.map((s) => lessons[s.ipa]);
+  assert.equal(new Set(ids).size, 41);
+  for (const s of sounds) {
+    assert.match(lessons[s.ipa], /^[a-zA-Z0-9_-]{11}$/);
+    assert.ok(
+      existsSync(
+        new URL("../public/ipa/art/" + s.word + ".svg", import.meta.url),
+      ),
+    );
+  }
+});

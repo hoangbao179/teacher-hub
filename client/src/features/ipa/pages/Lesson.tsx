@@ -1,10 +1,11 @@
-﻿import { useEffect } from "react";
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Mic } from "@mui/icons-material";
 import { byWord, sounds, groups } from "../content/catalog";
 import { useJourney } from "../hooks/journey";
 import { Picture } from "../components/Picture";
-import { Listen, Speed, Mouth } from "../components/Visuals";
+import { Guide } from "../components/Guide";
+import { Listen, Speed } from "../components/Visuals";
 const root = "/hoc/ipa/";
 export function Lesson() {
   const { slug } = useParams();
@@ -28,53 +29,38 @@ export function Lesson() {
   const done = steps.done.includes(s.word);
   return (
     <>
-      <small>
-        {groups[s.index]} · Bài {i + 1}/41
-      </small>
-      <progress value={i + 1} max="41" aria-label="Vị trí bài học" />
-      <div className="split">
-        <section className="panel tone1 model">
-          <div className="row">
-            <h1>/{s.ipa}/</h1>
+      <div className="lesson-label">
+        <span>{groups[s.index]}</span> Bài {i + 1} / 41
+      </div>
+      <div className="workbook">
+        <section className="listen-page">
+          <div className="word-art">
             <Picture word={s.word} />
+            <h1>/{s.ipa}/</h1>
           </div>
           <h2 lang="en">
-            {s.word} /{s.transcription}/
+            {s.word} <span>/{s.transcription}/</span>
           </h2>
           <p>{s.meaning}</p>
-          <div className="row">
-            <Listen text={s.word} label="Nghe từ" />
-            <Speed />
-          </div>
-          <small>Nghe âm trong từ · chưa có mẫu âm rời</small>
+          <Listen text={s.word} label="Nghe từ" />
+          <Speed />
           <details>
             <summary>Thử cả câu</summary>
             <p lang="en">{s.sentence}</p>
             <Listen text={s.sentence} />
           </details>
         </section>
-        <section className="panel model">
-          <h2>Thử trước gương</h2>
-          <Mouth s={s} />
-          <p>{s.tip}</p>
-          <p>
-            {s.voiced
-              ? "Đặt tay lên cổ, thử cảm nhận độ rung."
-              : "Đặt tay lên cổ, thử thổi hơi mà không rung."}
-          </p>
-          <details>
-            <summary>Mẹo của cô Vy</summary>
-            {s.mistake} {s.voiced ? "Âm hữu thanh." : "Âm vô thanh."}
-          </details>
-        </section>
+        <Guide sound={s} />
       </div>
       {s.pair && (
-        <div className="row">
-          <strong>Nghe xem khác nhau ở đâu</strong>
-          {[s.word, s.pair].map((w) => (
-            <Listen key={w} label={w} text={w} />
-          ))}
-        </div>
+        <section className="compare">
+          <strong>Em nghe thấy gì khác nhau?</strong>
+          <div>
+            {[s.word, s.pair].map((w) => (
+              <Listen key={w} label={w} text={w} />
+            ))}
+          </div>
+        </section>
       )}
       <div className="row">
         <Link className="primary" to={root + "practice?word=" + s.word}>
