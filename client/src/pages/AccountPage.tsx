@@ -1,3 +1,5 @@
+import { ThemeProvider } from "@mui/material/styles";
+import { adminTheme, publicUiTokens as studio } from "../theme";
 import { CheckCircleOutlined, Logout } from "@mui/icons-material";
 import { Box, Button, Card, CardContent, Stack, Typography } from "@mui/material";
 import { useState } from "react";
@@ -19,23 +21,24 @@ export function AccountPage() {
   }
 
   return (
-    <Stack spacing={{ xs: 1.5, md: 2 }} data-testid="account-page" sx={{ width: "100%", maxWidth: 680, p: 2, mx: "auto", minWidth: 0, overflowX: "clip" }}>
+    <ThemeProvider theme={adminTheme}>
+    <Stack spacing={{ xs: 1.5, md: 2 }} data-testid="account-page" sx={{ width: "100%", maxWidth: 540, px: 2, py: { xs: 4, md: 8 }, mx: "auto", minWidth: 0, overflowX: "clip" }}>
       <Box>
         <Typography component="h1" variant="h5">Tài khoản</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>Thông tin đăng nhập của cô Vy.</Typography>
       </Box>
 
-      <Card component="section" aria-labelledby="account-name" sx={{ borderColor: "#b8e8df", background: "linear-gradient(120deg, #ffffff 0%, #ecfbf7 100%)" }}>
+      <Card component="section" aria-labelledby="account-name" sx={{ borderColor: studio.border, bgcolor: "white", borderRadius: studio.radius, boxShadow: studio.shadow }}>
         <CardContent><Stack spacing={2}>
           <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
-            <Box aria-hidden="true" sx={{ display: "grid", placeItems: "center", width: 64, height: 64, flexShrink: 0, borderRadius: "50%", color: "common.white", background: "linear-gradient(145deg, #25b9ad, #0f8f83)", boxShadow: "0 8px 22px rgba(15,143,131,.2)", fontSize: 25, fontWeight: 700 }}>{initial}</Box>
+            <Box aria-hidden="true" sx={{ display: "grid", placeItems: "center", width: 64, height: 64, flexShrink: 0, borderRadius: "50%", color: "common.white", bgcolor: studio.primary, fontSize: 25, fontWeight: 700 }}>{initial}</Box>
             <Stack spacing={0.25} sx={{ minWidth: 0 }}>
               <Typography id="account-name" component="h2" variant="h6" sx={{ overflowWrap: "anywhere" }}>{displayName}</Typography>
               <Typography color="text.secondary" sx={{ overflowWrap: "anywhere" }}>Tên đăng nhập: {username}</Typography>
             </Stack>
           </Stack>
 
-          <Stack direction="row" spacing={1} sx={{ alignItems: "center", p: 1.5, borderRadius: 2, bgcolor: "rgba(255,255,255,.76)" }}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center", p: 1.5, borderRadius: 2, bgcolor: studio.paper }}>
             <CheckCircleOutlined color="success" />
             <Box>
               <Typography variant="subtitle2">Đang đăng nhập</Typography>
@@ -43,7 +46,7 @@ export function AccountPage() {
             </Box>
           </Stack>
 
-          <Button component={Link} to="/" fullWidth sx={{ minHeight: 44 }}>Trang chủ</Button>
+          <Button component={Link} to="/" variant="contained" fullWidth sx={{ minHeight: 44 }}>Trang chủ</Button>
           <Button fullWidth variant="outlined" startIcon={<Logout />} disabled={loggingOut} onClick={() => void logout()} sx={{ minHeight: 44 }}>
             {loggingOut ? "Đang đăng xuất…" : "Đăng xuất"}
           </Button>
@@ -51,5 +54,6 @@ export function AccountPage() {
       </Card>
 
     </Stack>
+    </ThemeProvider>
   );
 }

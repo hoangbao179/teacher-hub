@@ -1,25 +1,33 @@
 .lab .begin {
   margin-top: 18px;
 }
-.lab .banner {
-  background:
-    radial-gradient(circle at 88% 40%, #fff6cd 0 13%, transparent 13.2%),
-    #eee7ff;
-}
 .lab nav .mascot {
   width: 48px;
 }
 .lab .trail {
-  margin: 20px 0 34px;
+  margin: 0;
 }
 .lab progress {
   display: block;
   width: 100%;
-  height: 18px;
-  accent-color: #167962;
+  height: 12px;
+  accent-color: var(--studio-primary);
   margin: 8px 0 16px;
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e2e9e2;
 }
-
+.lab progress::-webkit-progress-bar {
+  background: #e2e9e2;
+}
+.lab progress::-webkit-progress-value {
+  background: var(--studio-primary);
+}
+.lab progress::-moz-progress-bar {
+  background: var(--studio-primary);
+}
 .lab .poses {
   justify-content: center;
   display: flex;
@@ -59,7 +67,7 @@
   color: #753c19;
 }
 .lab button[aria-pressed="true"]:not(.primary) {
-  background: #473079;
+  background: var(--studio-plum);
   color: white;
 }
 .lab .tiles {
@@ -74,19 +82,9 @@
   display: block;
 }
 .lab .studio .panel {
-  border-top: 6px solid #a088e4;
+  box-shadow: var(--studio-shadow);
 }
 @media (max-width: 500px) {
-  .lab .banner {
-    padding: 16px 12px;
-  }
-  .lab .banner h1 {
-    font-size: 22px;
-  }
-  .lab .banner .mascot {
-    width: 28%;
-  }
-
   .lab .option {
     padding: 7px;
   }

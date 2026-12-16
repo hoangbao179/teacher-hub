@@ -1,8 +1,9 @@
-﻿import { useJourney } from "../hooks/journey";
+﻿import { Picture } from "../components/Picture";
+import { useJourney } from "../hooks/journey";
 import { games } from "../content/games";
 import { Link } from "react-router-dom";
 import type { Attempt } from "../types";
-import { byWord } from "../content/catalog";
+import { byWord, groups, sounds } from "../content/catalog";
 import { weak, mastery } from "../storage/progress";
 import { Chart } from "../components/Chart";
 
@@ -30,11 +31,30 @@ export function Progress({
           Đã xem {steps.seen.length} · Đã nghe {steps.heard.length} · Đã thu{" "}
           {new Set([...steps.spoken, ...history.map((a) => a.word)]).size}
         </p>
-        {steps.done.map((word) => (
-          <Link key={word} to={"/hoc/ipa/sound/" + word}>
-            Ôn {word}
-          </Link>
-        ))}
+        <ol className="stages">
+          {groups.map((group, index) => {
+            const family = sounds.filter((sound) => sound.index === index);
+            const done = family.filter((sound) => steps.done.includes(sound.word));
+            const next = family.find((sound) => !steps.done.includes(sound.word)) ?? family[0];
+            return (
+              <li key={group}>
+                <Link to={"/hoc/ipa/sound/" + next.word}>
+                  <Picture word={next.word} />
+                  <span>{group}</span>
+                  <small>{done.length}/{family.length}</small>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="milestones">
+          {steps.done.map((word) => (
+            <Link key={word} to={"/hoc/ipa/sound/" + word}>
+              <Picture word={word} />
+              Ôn {word}
+            </Link>
+          ))}
+        </div>
         <h3>Trò chơi · đúng lần đầu ở lượt gần nhất</h3>
         {Object.entries(data.games).map(([g, n]) => (
           <p key={g}>

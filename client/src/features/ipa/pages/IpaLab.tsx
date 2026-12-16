@@ -46,36 +46,38 @@ function Home({ current }: { current: Sound }) {
   const suggestion = sounds.find((s) => !steps.done.includes(s.word));
   return (
     <>
-      <section className="banner" data-testid="ipa-home">
-        <div>
-          <small>ANH–MỸ · 41 ÂM IPA</small>
-          <h1>
-            <span style={{ whiteSpace: "nowrap" }}>Luyện phát âm</span>{" "}
-            <span style={{ whiteSpace: "nowrap" }}>cùng cô Vy</span>
-          </h1>
-          <p>Cú Tím rủ em khám phá từng âm!</p>
-          <Link className="primary begin" to={root + "/sound/" + current.word}>
-            {last ? "Học tiếp" : "Bắt đầu học"} · /{current.ipa}/{" "}
-            <ArrowForward />
-          </Link>
-        </div>
-        <Mascot />
-      </section>
-      <section className="trail">
-        <strong>★ {practiced}/41 bài hoàn thành</strong>
-        <progress value={practiced} max="41" aria-label="Hành trình IPA" />
-        {suggestion ? (
-          <Link to={root + "/sound/" + suggestion.word}>
-            Gợi ý · {groups[suggestion.index]} · {suggestion.word}
-          </Link>
-        ) : (
-          "Em đã khám phá đủ 41 âm!"
-        )}
-      </section>
+      <div className="contents">
+        <section className="banner" data-testid="ipa-home">
+          <div>
+            <small>ANH–MỸ · 41 ÂM IPA</small>
+            <h1>
+              <span>Luyện phát âm</span>{" "}
+              <span>cùng cô Vy</span>
+            </h1>
+            <p>Cú Tím rủ em khám phá từng âm!</p>
+            <Link className="primary begin" to={root + "/sound/" + current.word}>
+              {last ? "Học tiếp" : "Bắt đầu học"} · /{current.ipa}/{" "}
+              <ArrowForward />
+            </Link>
+          </div>
+          <Mascot />
+        </section>
+        <section className="trail">
+          <strong>★ {practiced}/41 bài hoàn thành</strong>
+          <progress value={practiced} max="41" aria-label="Hành trình IPA" />
+          {suggestion ? (
+            <Link to={root + "/sound/" + suggestion.word}>
+              Gợi ý · {groups[suggestion.index]} · {suggestion.word}
+            </Link>
+          ) : (
+            "Em đã khám phá đủ 41 âm!"
+          )}
+        </section>
+      </div>
       <div className="tiles">
-        {modes.map(([path, title, subtitle, Icon], i) => (
+        {modes.map(([path, title, subtitle, Icon]) => (
           <Link
-            className={"tile tone" + (i % 4)}
+            className="tile"
             key={path}
             to={root + "/" + path}
           >

@@ -17,6 +17,12 @@ Chromium Windows, Playwright, một luồng, file phục vụ từ đĩa qua rou
 
 ## Luồng học
 
+Mục Tiến độ và ôn tập chia 41 âm thành tám chặng theo thứ tự nhóm trong
+catalog. Mỗi chặng hiển thị số bài trong `steps.done` trên tổng số bài của
+nhóm, mở bài đầu tiên chưa hoàn thành hoặc bài đầu nhóm để ôn khi đã học đủ.
+Các liên kết ôn từng từ đã hoàn thành vẫn có sẵn. Chọn chặng không tự đánh
+dấu hoàn thành hay thay đổi cách lưu tiến độ.
+
 Trang `/hoc` gợi ý bài chưa hoàn thành đầu tiên và cho học tiếp kể cả khi chưa chấm. Giữ `/hoc/ipa`, bảng và bài `/hoc/ipa/sound/:slug`. Chuyển giữa 17 nguyên âm và 24 phụ âm để xem tám nhóm. Ba nút tốc độ chọn trực tiếp. Hình [Fluent Emoji](../../client/public/ipa/art/LICENSE.txt) lưu cục bộ theo giấy phép MIT. Bài có hình môi, sơ đồ lưỡi cho một số phụ âm, hai tư thế liên tiếp cho nguyên âm đôi. Mỗi bài hiển thị ảnh bìa từ i.ytimg.com của [Sounds American](https://www.youtube.com/@SoundsAmerican/videos). Khi bấm xem, dừng phát mẫu và mở trình phát youtube-nocookie.com trong hộp thoại. Đóng hộp thoại sẽ gỡ trình phát. Có liên kết mở trực tiếp khi nhúng bị chặn. Các máy chủ ngoài có thể nhận địa chỉ IP khi tải tài nguyên. Học sinh tự đánh dấu hoàn thành và nhận sao.
 
 Bảng, bài học và phòng luyện dùng chung tốc độ 0,75 / 1 / 1,25 trong lần mở IPA. Bấm lại để dừng. 38/41 từ mẫu và bad, tin, right, pull có bản đọc Ogg gốc, tải theo yêu cầu. [Danh sách nguồn và điều khoản từng file](../../client/public/ipa/credits.txt). Còn thiếu pool, sip, fan. Web Speech ưu tiên giọng cục bộ en-US cho mục thiếu, cụm và câu, hoặc khi trình duyệt không phát được Ogg. Không đọc ký hiệu. Cả 41 âm rời chưa có bản thu riêng được duyệt. [Điều khoản IPA](https://www.internationalphoneticassociation.org/content/ipa-recordings-copyright) giới hạn mục đích sử dụng.
