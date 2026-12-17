@@ -4,19 +4,24 @@ import { Stop, VolumeUp } from "@mui/icons-material";
 import { Link, useLocation } from "react-router-dom";
 import { LearningShell } from "../learning/components/LearningShell";
 import { AudioScope, createAudio, useAudio } from "../ipa/audio/play";
-import { AudioNotice, Mascot } from "../ipa/components/Visuals";
+import { AudioNotice } from "../ipa/components/Visuals";
 import { publicUiTokens as studio } from "../../theme";
 import { base, letters, loadAlphabet, progressKey, type Letter } from "./catalog";
 
+function nameTrack(l: Letter) {
+  return { key: l.lower + "-name", text: l.spokenName, clip: { src: l.audio, fallback: "speech" as const } };
+}
+
 function Listen({ letter, word = false, compact = false, quiz = false }: { letter: Letter; word?: boolean; compact?: boolean; quiz?: boolean }) {
-  const { audio, key, phase } = useAudio();
+  const { audio, key, phase, playlist } = useAudio();
   const id = letter.lower + (word ? "-word" : "-name");
-  const active = key === id;
+  const active = !playlist && key === id;
   const label = word ? "Nghe từ" : "Nghe tên chữ";
   return (
     <Button aria-label={active ? "Dừng" : quiz ? label : label + " " + (word ? letter.word : letter.upper)}
       aria-pressed={active} aria-busy={active && phase === "loading"}
       onClick={() => {
+        if (playlist) audio.stop();
         if (word) audio.play(id, letter.word);
         else audio.play(id, letter.spokenName, undefined, { src: letter.audio, fallback: "speech" });
       }}
@@ -43,7 +48,12 @@ function round(mode: number, letter?: Letter) {
 
 function Exercises({ letter }: { letter?: Letter }) {
   const { audio } = useAudio();
-  const [question, setQuestion] = useState<ReturnType<typeof round>>();
+  const [question, setQuestion] = useState<ReturnType<typeof round> | undefined>(() => {
+    if (!letter) return undefined;
+    // Prerender and hydration must show the same choices.
+    const start = letter.index - letter.index % 3;
+    return { mode: 1, answer: letter, options: [0, 1, 2].map(i => letters[(start + i) % letters.length]) };
+  });
   const [choice, setChoice] = useState<Letter>();
   const correct = !!choice && question?.answer === choice;
   function choose(mode?: number) {
@@ -53,15 +63,14 @@ function Exercises({ letter }: { letter?: Letter }) {
   }
   if (!question) return (
     <Stack spacing={2} sx={{ mt: 2 }}>
-      {letter ? <Button onClick={() => choose(1)}>Thử ghép chữ thường</Button> :
-        games.map((game, i) => <Button key={game} variant="outlined" onClick={() => choose(i)}>{game}</Button>)}
+      {games.map((game, i) => <Button key={game} variant="outlined" onClick={() => choose(i)}>{game}</Button>)}
     </Stack>
   );
   const { mode, answer, options } = question;
   return (
     <Box sx={{ my: 2 }}>
       <Typography variant="h6">{games[mode]}</Typography>
-      {mode === 0 ? <Listen letter={answer} quiz /> : <Typography sx={{ fontSize: 48, fontWeight: 700 }}>{answer.upper}</Typography>}
+      {mode === 0 ? <Listen letter={answer} quiz /> : !letter && <Typography sx={{ fontSize: 48, fontWeight: 700 }}>{answer.upper}</Typography>}
       <Stack direction="row" spacing={1} sx={{ justifyContent: "center", mt: 2 }}>
         {options.map(l => <Button key={l.upper} variant={choice === l ? "contained" : "outlined"}
           disabled={correct && choice !== l} onClick={() => setChoice(l)}
@@ -70,9 +79,9 @@ function Exercises({ letter }: { letter?: Letter }) {
           {mode === 2 ? l.word : mode === 1 ? l.lower : l.upper}
         </Button>)}
       </Stack>
-      <p role="status">{choice && (correct ? "Đúng rồi! Em nhận ra chữ " + answer.upper + " rồi." : "Gần đúng rồi, thử lại nhé!")}</p>
+      <p role="status" style={{ minHeight: 24, margin: 4 }}>{choice && (correct ? "Đúng rồi! Em nhận ra chữ " + answer.upper + " rồi." : "Gần đúng rồi, thử lại nhé!")}</p>
       {!letter && correct && <Button onClick={() => choose(mode)}>Câu tiếp</Button>}
-      <Button onClick={() => choose()}>{letter ? "Đóng bài tập" : "Đổi trò chơi"}</Button>
+      {!letter && <Button onClick={() => choose()}>Đổi trò chơi</Button>}
     </Box>
   );
 }
@@ -83,7 +92,12 @@ function Program() {
   const letter = letters.find(l => path === base + "/" + l.lower);
   const [progress, setProgress] = useState(loadAlphabet);
   const [failed, setFailed] = useState(false);
-  const { audio } = useAudio();
+  const { audio, playlist, index, key } = useAudio();
+  const all = playlist === "alphabet";
+  const current = all ? letters[index].lower : key.split("-")[0];
+  useEffect(() => {
+    if (all) document.getElementById("tile-" + current)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [all, current]);
   if (letter && letter.lower !== progress.last) {
     setProgress({ ...progress, last: letter.lower });
   }
@@ -104,30 +118,41 @@ function Program() {
   const done = letter && progress.done.includes(letter.lower);
   const last = progress.last;
   return (
-    <Box component="main" sx={{ maxWidth: path === base ? 940 : 520, mx: "auto", width: "100%", px: 2, pb: 6,
+    <Box component="main" sx={{ maxWidth: path === base ? 1320 : 740, mx: "auto", width: "100%", px: { xs: 1.5, sm: 3 }, pb: 3,
       textAlign: "center", "& .mascot": { width: 56 }, "& button, & a": { minHeight: 44, textTransform: "none" },
-      "& h1": { fontFamily: studio.displayFont, fontSize: 38, my: 2 }, "& .notice": { color: "error.main" } }}>
+      "& h1": { fontFamily: studio.displayFont, fontSize: { xs: 22, sm: 32 }, my: 0 }, "& .notice": { color: "error.main" } }}>
       <Stack component="nav" direction="row" sx={{ justifyContent: "space-between", alignItems: "center", py: 1 }}>
         <Button component={Link} to={path === base ? "/hoc" : base}>← {path === base ? "Góc tự học" : "Bảng chữ cái"}</Button>
         {letter && <strong>{letter.index + 1} / 26</strong>}
-        <Mascot />
+        {path === base && <Typography component="h1">Bảng chữ cái A–Z</Typography>}
+        {path === base && <Box sx={{ display: { xs: "none", sm: "block" } }}>Đã học {progress.done.length}/26 chữ</Box>}
       </Stack>
       <AudioNotice />
       {failed && <p role="alert">Không lưu được tiến độ trên thiết bị này.</p>}
       {path === base ? (
         <>
-          <Typography component="h1">Bảng chữ cái A–Z</Typography>
-          <p>Đã học {progress.done.length}/26 chữ · Chạm loa để nghe tên chữ.</p>
-          <Button component={Link} to={base + "/" + (last ?? "a")} variant="contained">{last ? "Học tiếp · " + last.toUpperCase() : "Bắt đầu từ A"}</Button>
-          <Button component={Link} to={base + "/games"}>Chơi cùng chữ</Button>
-          <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(98px, 1fr))", gap: 1, mt: 3 }}>
+          <Stack direction="row" sx={{ justifyContent: "center", alignItems: "center", flexWrap: "wrap", gap: 0.5,
+            position: "sticky", top: { xs: 57, sm: 61 }, zIndex: 2, bgcolor: "background.default", py: 0.5 }}>
+            <Button variant="contained" startIcon={all ? <Stop /> : <VolumeUp />}
+              onClick={() => audio.sequence("alphabet", letters.map(nameTrack))}>
+              {all ? "Dừng · " + (index + 1) + "/26" : "Nghe toàn bộ A–Z"}
+            </Button>
+            <Box sx={{ display: { sm: "none" }, fontSize: 14 }}>Đã học {progress.done.length}/26 chữ</Box>
+            <Button component={Link} to={base + "/" + (last ?? "a")}>{last ? "Học tiếp · " + last.toUpperCase() : "Bắt đầu từ A"}</Button>
+            <Button component={Link} to={base + "/games"}>Chơi cùng chữ</Button>
+          </Stack>
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "repeat(4, 1fr)", sm: "repeat(7, 1fr)", lg: "repeat(13, 1fr)" }, gap: 1, mt: 1 }}>
             {letters.map(l => {
               const complete = progress.done.includes(l.lower);
-              return <Box key={l.lower} sx={{ bgcolor: complete ? "#e4f3e9" : "#fff", borderBottom: "2px solid", borderColor: "divider", borderRadius: 2 }}>
+              return <Box key={l.lower} id={"tile-" + l.lower} sx={{ minWidth: 0, scrollMarginTop: 170,
+                outline: current === l.lower ? "3px solid #087a72" : undefined,
+                bgcolor: current === l.lower ? "#fff1cc" : complete ? "#e4f3e9" : "#fff", borderBottom: "2px solid", borderColor: "divider", borderRadius: 2 }}>
                 <Button fullWidth component={Link} to={base + "/" + l.lower} aria-label={"Học chữ " + l.upper + (complete ? ", đã học" : "")}
-                  sx={{ display: "flex", flexDirection: "column", gap: 0.5, color: "text.primary", fontSize: 25, lineHeight: 1.4 }}>
-                  <img src={l.image} alt="" loading="lazy" width="54" height="54" />
-                  {l.upper} {l.lower}{complete && " ✓"}
+                  sx={{ display: "flex", flexDirection: "column", gap: 0.25, minWidth: 0, px: 0, color: "text.primary", fontSize: 22, lineHeight: 1.4 }}>
+                  <img src={l.image} alt="" loading="lazy" width="48" height="48" />
+                  {l.upper} {l.lower}
+                  <Box component="span" lang="en" sx={{ fontSize: 13, color: "text.secondary" }}>{l.word}</Box>
+                  {complete && <Box component="span" sx={{ position: "absolute", right: 2, top: 0, color: "primary.dark", fontSize: 16 }}>✓</Box>}
                 </Button>
                 <Listen letter={l} compact />
               </Box>;
@@ -138,17 +163,27 @@ function Program() {
         <><Typography component="h1">Chơi cùng chữ</Typography><Exercises /></>
       ) : letter ? (
         <div key={letter.lower}>
-          <Box component="h1" sx={{ "&&": { fontFamily: "Arial, sans-serif", fontSize: "clamp(76px, 12vw, 96px)", lineHeight: 1.1, my: 0 } }}>{letter.upper} {letter.lower}</Box>
-          <Typography sx={{ font: "22px Arial" }}>/{letter.name}/</Typography>
-          <Listen letter={letter} />
-          <Box component="img" src={letter.image} alt="" width="124" height="124" sx={{ display: "block", mx: "auto", mt: 2 }} />
-          <Typography component="h2" lang="en" sx={{ fontSize: 32, fontWeight: 700 }}>{letter.word}</Typography>
-          <Typography sx={{ font: "20px Arial" }}>/{letter.ipa}/</Typography>
-          <Typography>{letter.meaning}</Typography>
-          <Listen letter={letter} word />
+          <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", alignItems: "center", bgcolor: "#fbf2df", borderRadius: 4, py: 1 }}>
+            <div>
+              <Box component="h1" sx={{ "&&": { fontFamily: "Arial, sans-serif", fontSize: "clamp(54px, 12vw, 96px)", lineHeight: 1.1, my: 0 } }}>{letter.upper} {letter.lower}</Box>
+              <Typography sx={{ font: "22px Arial" }}>/{letter.name}/</Typography>
+              <Listen letter={letter} compact />
+            </div>
+            <div>
+              <Box component="img" src={letter.image} alt={letter.meaning} width="84" height="84" sx={{ display: "block", mx: "auto" }} />
+              <Typography component="h2" lang="en" sx={{ fontSize: 24, fontWeight: 700 }}>{letter.word}</Typography>
+              <Typography sx={{ font: "20px Arial" }}>/{letter.ipa}/</Typography>
+              <Typography>{letter.meaning}</Typography>
+              <Listen letter={letter} word compact />
+            </div>
+          </Box>
+          <Button sx={{ mt: 1 }} variant="contained" startIcon={playlist ? <Stop /> : <VolumeUp />}
+            onClick={() => audio.sequence("repeat", [nameTrack(letter), { key: letter.lower + "-word", text: letter.word }])}>
+            {playlist ? "Dừng" : "Nghe và nhắc lại"}
+          </Button>
           <Typography sx={{ color: "text.secondary", mt: 1 }}>{letter.hint}</Typography>
           <Exercises letter={letter} />
-          <Button fullWidth variant="contained" disabled={done} onClick={() => setProgress({ last: letter.lower, done: [...progress.done, letter.lower] })}>
+          <Button fullWidth variant="outlined" disabled={done} onClick={() => setProgress({ last: letter.lower, done: [...progress.done, letter.lower] })}>
             {done ? "✓ Đã hoàn thành" : "Hoàn thành"}
           </Button>
           <Stack direction="row" sx={{ justifyContent: "space-between", mt: 1 }}>

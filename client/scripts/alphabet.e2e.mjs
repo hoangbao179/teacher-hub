@@ -17,11 +17,17 @@ try {
   page.on("pageerror", e => errors.push(e.message));
   page.on("request", r => { if (/worker-|\.wasm|huggingface/.test(r.url())) errors.push(r.url()); });
   await page.addInitScript(() => {
+    window.played = [];
     const NativeAudio = window.Audio;
     window.Audio = class extends NativeAudio {
       constructor() {
         super();
-        this.addEventListener("playing", () => { window.lastPlayed = this.src; });
+        this.addEventListener("playing", () => {
+          if (window.active && window.active !== this && !window.active.paused) window.overlap = true;
+          window.active = this;
+          window.played.push(this.src);
+          window.lastPlayed = this.src;
+        });
       }
     };
     window.speechSynthesis.getVoices = () => [{ lang: "en-US", localService: true }];
@@ -42,8 +48,31 @@ try {
     assert.equal(spoken, "", "A local recording should play without TTS");
     return played;
   }
+  await page.locator("#tile-a").waitFor();
+  for (const width of [1440, 768, 390, 360]) {
+    await page.setViewportSize({ width, height: 820 });
+    const tiles = await page.locator('[id^="tile-"]').evaluateAll(nodes => nodes.map(el => el.offsetTop));
+    assert.equal(tiles.length, 26);
+    assert.equal(tiles.filter(y => y === tiles[0]).length, width === 1440 ? 13 : width === 768 ? 7 : 4);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await button("Nghe toàn bộ A–Z").click();
+  await button("Dừng · 2/26").waitFor();
+  await button("Nghe tên chữ D").click();
+  await page.waitForTimeout(1600);
+  assert.equal(await page.evaluate(() => window.played.at(-1)), origin + "/alphabet/names/d.ogg");
+  await page.evaluate(() => { window.played = []; });
+  await button("Nghe toàn bộ A–Z").click();
+  await button("Dừng · 26/26").waitFor({ timeout: 75000 });
+  await button("Nghe toàn bộ A–Z").waitFor();
+  assert.deepEqual(await page.evaluate(() => window.played), letters.map(l => origin + l.audio));
+  assert.ok(await page.evaluate(k => !window.overlap && !localStorage.getItem(k), progressKey));
   assert.equal(await hearRecording("Nghe tên chữ A"), origin + "/alphabet/names/a.ogg");
+  await button("Nghe toàn bộ A–Z").click();
+  await button("Dừng · 1/26").waitFor();
   await page.getByRole("link", { name: "Học chữ A", exact: true }).click();
+  await page.waitForTimeout(1600);
+  assert.ok(await page.evaluate(() => window.active.paused && !window.active.getAttribute("src")));
   for (const l of letters) {
     await page.waitForURL(origin + base + "/" + l.lower);
     await page.getByRole("heading", { name: l.word, exact: true }).waitFor();
@@ -63,7 +92,9 @@ try {
       await page.unroute("**/alphabet/names/f.ogg");
     }
     if (l.index === 0) {
-      await button("Thử ghép chữ thường").click();
+      await button("Nghe và nhắc lại").click();
+      await page.waitForFunction(() => window.lastSpoken === "apple");
+      await button("Dừng").click();
       await button("a").click();
       await page.getByRole("status").getByText(/Đúng rồi/).waitFor();
     }
@@ -71,7 +102,7 @@ try {
     await page.getByText(l.index === 25 ? "Xem bảng chữ cái" : "Bài sau →").click();
   }
   await page.reload();
-  await page.getByText(/Đã học 26\/26/).waitFor();
+  await page.getByText(/Đã học 26\/26/).filter({ visible: true }).waitFor();
   assert.equal(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).done.length, progressKey), 26);
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("covy.ipa.en-US.v1")).last), "cat");
   await page.getByText("Chơi cùng chữ").click();
@@ -92,7 +123,8 @@ try {
     await button("Câu tiếp").click();
     await button("Đổi trò chơi").click();
   }
-  await page.getByText("Tự học", { exact: true }).click();
+  await button("Học tập").click();
+  await page.getByRole("menuitem", { name: "Góc tự học" }).click();
   await page.getByRole("link", { name: /Học tiếp Luyện/ }).click();
   await page.waitForURL("**/hoc/ipa/sound/cat");
   await page.goto(origin + base + "/unknown");
