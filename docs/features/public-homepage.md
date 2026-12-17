@@ -8,7 +8,7 @@ không gọi API quản trị và không công khai học phí.
 - `client/src/content/publicHome.ts` là source of truth cho nội dung, liên hệ,
   địa điểm, chương trình và đường dẫn media của Homepage.
 - Homepage marketing chỉ giới thiệu dịch vụ dạy học sinh lớp 1–9, gồm tiểu học và
-  THCS. Điều hướng gồm logo về trang chủ, menu Học tập và Liên hệ. Menu mở bằng phím hoặc chạm, dẫn đến Góc tự học, bảng A–Z, IPA và Tủ sách. Escape, chọn mục hoặc nhấn bên ngoài sẽ đóng menu.
+  THCS. Điều hướng gồm logo về trang chủ, Liên hệ và menu Học tập ở ngoài cùng bên phải. Menu mở bằng phím hoặc chạm, dẫn thẳng đến bảng A–Z, IPA và Tủ sách. Thẻ Góc tự học trên trang chủ vẫn dẫn đến `/hoc`. Escape, chọn mục hoặc nhấn bên ngoài sẽ đóng menu.
 - Homepage có đúng một H1: `Cô Vy dạy tiếng Anh tại Huế`.
 - Hero có hai liên kết học liệu duy nhất dẫn tới `/hoc` và `/sach`; không lặp lại hai
   CTA này thành section lớn phía dưới.

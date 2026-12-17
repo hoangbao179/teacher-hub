@@ -208,7 +208,7 @@ try {
   await page.keyboard.press("Enter");
   await page.getByRole("menu").waitFor();
   assert(JSON.stringify(await page.getByRole("menuitem").evaluateAll(nodes => nodes.map(n => n.getAttribute("href")))) ===
-    JSON.stringify(["/hoc", "/hoc/alphabet", "/hoc/ipa", "/sach"]), "Wrong learning routes");
+    JSON.stringify(["/hoc/alphabet", "/hoc/ipa", "/sach"]), "Wrong learning routes");
   await page.keyboard.press("Escape");
   await page.getByRole("menu").waitFor({ state: "hidden" });
   const assertIPAColors = async (state) => {
@@ -228,7 +228,7 @@ try {
   await page.mouse.move(0, 0);
   await page.mouse.up();
   await page.getByTestId("header-contact").focus();
-  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
   assert(await ipaButton.evaluate((element) => element.matches(":focus-visible")), "IPA keyboard focus is missing");
   await assertIPAColors("keyboard focus");
   const focusOutline = await ipaButton.evaluate((element) => window.getComputedStyle(element).outlineWidth);
@@ -244,7 +244,11 @@ try {
     assert(loaded, `Brand SVG failed to decode: ${asset}`);
   }
   await ipaButton.click();
-  await page.getByRole("menuitem", { name: "Góc tự học" }).click();
+  await page.getByRole("menuitem", { name: "Luyện phát âm IPA" }).click();
+  await page.getByTestId("ipa-home").waitFor();
+  await page.getByRole("menu").waitFor({ state: "hidden" });
+  await page.getByTestId("header-logo-link").click();
+  await page.getByTestId("homepage-hero-learning").click();
   await page.waitForURL(`${origin}/hoc`);
   await page.getByTestId("learning-home").waitFor();
   await page.reload({ waitUntil: "networkidle" });
@@ -468,6 +472,7 @@ try {
         brandDisplay: brandStyle?.display ?? "",
         brandColor: brandStyle?.color ?? "",
         brandBackgroundColor: brandStyle?.backgroundColor ?? "",
+        contactFirst: links[0].getBoundingClientRect().right <= links[1].getBoundingClientRect().left,
         linkColors: linkStyles.map((style) => style.color),
         linkBackgroundColors: linkStyles.map((style) => style.backgroundColor),
         linkMetrics: links.map((link) => {
@@ -488,6 +493,7 @@ try {
     assert(metrics.brandScrollWidth <= metrics.brandClientWidth, `Header brand is truncated at ${viewport.width}px`);
     assert(metrics.brandTextOverflow !== "ellipsis", `Header brand uses ellipsis at ${viewport.width}px`);
     assert(metrics.linkMetrics.every((link) => link.whiteSpace === "nowrap"), `Header link wraps at ${viewport.width}px`);
+    assert(metrics.contactFirst, "Học tập must be to the right of Liên hệ");
     assert(metrics.linkColors[0] !== metrics.linkColors[1], `IPA button must remain distinct from Contact at ${viewport.width}px`);
     assert(metrics.linkBackgroundColors[0] === "rgba(0, 0, 0, 0)", `Contact link has a background at ${viewport.width}px`);
     assert(metrics.linkBackgroundColors[1] !== "rgba(0, 0, 0, 0)", `IPA button has no background at ${viewport.width}px`);

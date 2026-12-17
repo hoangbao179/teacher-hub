@@ -145,7 +145,7 @@ try {
   await page.goto(`${origin}/sach`, { waitUntil: "networkidle" });
   await page.getByTestId("header-learning").click();
   assert(await page.getByRole("menuitem", { name: "Tủ sách tiếng Anh" }).getAttribute("aria-current") === "page", "Books header section is not active");
-  assert(await page.getByRole("menuitem", { name: "Góc tự học" }).getAttribute("href") === "/hoc", "Books header cannot switch to learning");
+  assert(await page.getByRole("menuitem", { name: "Luyện phát âm IPA" }).getAttribute("href") === "/hoc/ipa", "Books header cannot switch to learning");
   await page.keyboard.press("Escape");
   await page.getByRole("menu").waitFor({ state: "hidden" });
   assert(await page.getByTestId("header-contact").getAttribute("href") === "/#contact", "Books header has no contact route");

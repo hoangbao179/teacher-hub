@@ -124,7 +124,8 @@ try {
     await button("Đổi trò chơi").click();
   }
   await button("Học tập").click();
-  await page.getByRole("menuitem", { name: "Góc tự học" }).click();
+  await page.getByRole("menuitem", { name: "Bảng chữ cái A–Z" }).click();
+  await page.getByRole("link", { name: "← Góc tự học" }).click();
   await page.getByRole("link", { name: /Học tiếp Luyện/ }).click();
   await page.waitForURL("**/hoc/ipa/sound/cat");
   await page.goto(origin + base + "/unknown");
