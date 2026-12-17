@@ -37,3 +37,17 @@ test("all IPA lessons have two additional listening words and a new sentence", (
     assert.ok(extra.translation && extra.sentence !== s.sentence);
   }
 });
+
+test("letter names use separate local recordings and standalone spoken fallbacks", () => {
+  const paths = new Set();
+  for (const letter of letters) {
+    assert.equal(letter.audio, "/alphabet/names/" + letter.lower + ".ogg");
+    assert.ok(existsSync(new URL("../public" + letter.audio, import.meta.url)));
+    assert.doesNotMatch(letter.spokenName, /letter|[.]/i);
+    assert.notEqual(letter.spokenName, letter.word);
+    paths.add(letter.audio);
+  }
+  assert.equal(paths.size, 26);
+  assert.equal(letters[5].spokenName, "eff");
+  assert.equal(letters[25].spokenName, "zee");
+});

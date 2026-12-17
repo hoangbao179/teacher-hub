@@ -28,7 +28,17 @@ const rows = [
   ["Z", "zi", "zebra", "ˈzibɹə", "Ngựa vằn", "zebra", "Tên chữ là /zi/ trong tiếng Anh–Mỹ. Zebra bắt đầu bằng /z/."],
 ];
 
+// Only used if the local recording cannot play. Speak a matching English
+// word rather than asking the voice to interpret an isolated symbol or IPA.
+const spokenNames = [
+  "ay", "bee", "see", "dee", "ee", "eff", "gee", "aitch", "eye", "jay",
+  "kay", "ell", "em", "en", "oh", "pee", "cue", "are", "ess", "tee",
+  "you", "vee", "double you", "ex", "why", "zee",
+];
+
 export const letters = rows.map(([upper, name, word, ipa, meaning, art, hint], index) => ({
+  audio: "/alphabet/names/" + upper.toLowerCase() + ".ogg",
+  spokenName: spokenNames[index],
   upper, lower: upper.toLowerCase(), name, word, ipa, meaning, index, hint,
   image: art ? "/alphabet/" + art + ".svg" : "/ipa/art/" + word + ".svg",
 }));

@@ -4,6 +4,7 @@ import { chromium } from "@playwright/test";
 import { preview } from "vite";
 import path from "node:path";
 import { letters, base, progressKey } from "../src/features/alphabet/catalog.ts";
+import { recordings } from "../src/features/ipa/content/recordings.ts";
 
 const server = await preview({ root: path.resolve(import.meta.dirname, ".."),
   preview: { host: "127.0.0.1", port: 5197, strictPort: true } });
@@ -16,6 +17,13 @@ try {
   page.on("pageerror", e => errors.push(e.message));
   page.on("request", r => { if (/worker-|\.wasm|huggingface/.test(r.url())) errors.push(r.url()); });
   await page.addInitScript(() => {
+    const NativeAudio = window.Audio;
+    window.Audio = class extends NativeAudio {
+      constructor() {
+        super();
+        this.addEventListener("playing", () => { window.lastPlayed = this.src; });
+      }
+    };
     window.speechSynthesis.getVoices = () => [{ lang: "en-US", localService: true }];
     window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
     window.speechSynthesis.speak = item => { window.lastSpoken = item.text; item.onstart(); };
@@ -26,19 +34,35 @@ try {
   await page.getByTestId("learning-home").waitFor();
   await page.evaluate(() => localStorage.setItem("covy.ipa.en-US.v1", JSON.stringify({ last: "cat", history: [] })));
   await page.getByText("Xem bảng chữ").click();
-  await button("Nghe tên chữ A").click();
-  assert.match(await page.evaluate(() => window.lastSpoken), /letter A/);
+  async function hearRecording(name) {
+    await page.evaluate(() => { window.lastPlayed = ""; window.lastSpoken = ""; });
+    await button(name).click();
+    await page.waitForFunction(() => window.lastPlayed || window.lastSpoken);
+    const { played, spoken } = await page.evaluate(() => ({ played: window.lastPlayed, spoken: window.lastSpoken }));
+    assert.equal(spoken, "", "A local recording should play without TTS");
+    return played;
+  }
+  assert.equal(await hearRecording("Nghe tên chữ A"), origin + "/alphabet/names/a.ogg");
   await page.getByRole("link", { name: "Học chữ A", exact: true }).click();
   for (const l of letters) {
     await page.waitForURL(origin + base + "/" + l.lower);
     await page.getByRole("heading", { name: l.word, exact: true }).waitFor();
     assert.ok(await page.locator("main img").evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await button("Nghe tên chữ " + l.upper).click();
-    assert.equal(await page.evaluate(() => window.lastSpoken), "The letter " + l.upper + ".");
+    assert.equal(await hearRecording("Nghe tên chữ " + l.upper), origin + "/alphabet/names/" + l.lower + ".ogg");
+    if (recordings.has(l.word)) {
+      assert.equal(await hearRecording("Nghe từ " + l.word), origin + "/ipa/En-us-" + l.word + ".ogg");
+    } else {
+      await button("Nghe từ " + l.word).click();
+      assert.equal(await page.evaluate(() => window.lastSpoken), l.word);
+    }
+    if (l.upper === "F") {
+      await page.route("**/alphabet/names/f.ogg", route => route.abort());
+      await button("Nghe tên chữ F").click();
+      await page.waitForFunction(() => window.lastSpoken === "eff");
+      await page.unroute("**/alphabet/names/f.ogg");
+    }
     if (l.index === 0) {
-      await button("Nghe từ apple").click();
-      assert.equal(await page.evaluate(() => window.lastSpoken), "apple");
       await button("Thử ghép chữ thường").click();
       await button("a").click();
       await page.getByRole("status").getByText(/Đúng rồi/).waitFor();
@@ -55,8 +79,8 @@ try {
     await button(game).click();
     let target;
     if (!i) {
-      await page.getByRole("button", {name:/Nghe tên chữ/}).click();
-      target = (await page.evaluate(() => window.lastSpoken)).at(-2);
+      const src = await hearRecording("Nghe tên chữ");
+      target = letters.find(l => origin + l.audio === src).upper;
     } else target = await page.locator("main p").first().innerText();
     const expected = i === 2 ? letters.find(l => l.upper === target).word : i === 1 ? target.toLowerCase() : target;
     const choices = page.locator("main button").filter({hasText: /^[a-z-]+$/i});

@@ -5,7 +5,10 @@ tại `/hoc/ipa`. Mỗi chương trình có liên kết học tiếp riêng. Kh�
 
 - Bảng A–Z cho phép chọn tự do, xem chữ hoa và thường, nghe tên chữ và xem dấu hoàn thành.
 - Mỗi bài từ `/hoc/alphabet/a` tới `/hoc/alphabet/z` tách tên chữ khỏi cách đọc
-  trong từ. Giọng en-US đọc “The letter …” để giữ ngữ cảnh tên chữ. Từ mẫu dùng
+  trong từ. Cả bảng, bài học và trò chơi chỉ phát tên chữ, không đọc câu dẫn.
+  Dùng bản thu cục bộ trong [names](../../client/public/alphabet/names/credits.txt).
+  Nếu trình duyệt không phát được Ogg, dùng giọng en-US với cách viết đồng âm
+  của tên chữ (F → eff, Z → zee), không đọc ký hiệu IPA. Từ mẫu dùng
   bản thu sẵn khi có, còn lại dùng giọng en-US của trình duyệt. Báo lỗi nếu thiếu giọng.
 - Phiên âm rộng theo [CMUdict](https://github.com/cmusphinx/cmudict).
   A dùng biến thể tên chữ EY, Z là /zi/. Chú ý C, G có nhiều cách đọc và X trong
@@ -22,6 +25,5 @@ tại `/hoc/ipa`. Mỗi chương trình có liên kết học tiếp riêng. Kh�
   và dùng chung một số hình trong `client/public/ipa/art`. Không tải ảnh từ bên thứ ba lúc học.
 
 Chạy `npm -w client run test:alphabet` và sau khi build chạy
-`npm -w client run test:e2e:alphabet`. Test trình duyệt mô phỏng speechSynthesis
-để kiểm tra văn bản, chuyển bài, trò chơi và lưu tiến độ. Cần nghe trực tiếp
+`npm -w client run test:e2e:alphabet`. Test trình duyệt chờ sự kiện phát thực của cả 26 bản thu, kiểm tra đường dẫn, chuyển bài, trò chơi và lưu tiến độ. Chỉ mô phỏng speechSynthesis cho giọng dự phòng và từ mẫu. Cần nghe trực tiếp
 trên thiết bị để đánh giá chất lượng giọng.

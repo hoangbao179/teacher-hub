@@ -1,0 +1,30 @@
+﻿US English letter names — unchanged original Ogg audio from Wikimedia Commons.
+Local filenames are lowercase. Y uses the US homophone “why” (/waɪ/).
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/ except where marked public domain.
+
+a.ogg — Muke (public domain) — https://commons.wikimedia.org/wiki/File:En-us-A.ogg
+b.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-b.ogg
+c.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-c.ogg
+d.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-d.ogg
+e.ogg — Logictheo — https://commons.wikimedia.org/wiki/File:En-us-e.ogg
+f.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-f.ogg
+g.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-g.ogg
+h.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-h.ogg
+i.ogg — Geoff Sebastian (public domain) — https://commons.wikimedia.org/wiki/File:En-us-i.ogg
+j.ogg — Dvortygirl — https://commons.wikimedia.org/wiki/File:En-us-j.ogg
+k.ogg — Neskaya — https://commons.wikimedia.org/wiki/File:En-us-k.ogg
+l.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-L.ogg
+m.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-m.ogg
+n.ogg — Dvortygirl — https://commons.wikimedia.org/wiki/File:En-us-n.ogg
+o.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-o.ogg
+p.ogg — Dvortygirl — https://commons.wikimedia.org/wiki/File:En-us-p.ogg
+q.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-q.ogg
+r.ogg — Logictheo — https://commons.wikimedia.org/wiki/File:En-us-r.ogg
+s.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-s.ogg
+t.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-t.ogg
+u.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-u.ogg
+v.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-v.ogg
+w.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-w.ogg
+x.ogg — Twocs (Tom Anderson) — https://commons.wikimedia.org/wiki/File:En-us-x.ogg
+y.ogg — Dvortygirl — https://commons.wikimedia.org/wiki/File:En-us-why.ogg
+z.ogg — Dvortygirl — https://commons.wikimedia.org/wiki/File:En-us-z.ogg

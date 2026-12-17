@@ -16,7 +16,10 @@ function Listen({ letter, word = false, compact = false, quiz = false }: { lette
   return (
     <Button aria-label={active ? "Dừng" : quiz ? label : label + " " + (word ? letter.word : letter.upper)}
       aria-pressed={active} aria-busy={active && phase === "loading"}
-      onClick={() => audio.play(id, word ? letter.word : "The letter " + letter.upper + ".")}
+      onClick={() => {
+        if (word) audio.play(id, letter.word);
+        else audio.play(id, letter.spokenName, undefined, { src: letter.audio, fallback: "speech" });
+      }}
       sx={{ minWidth: compact ? 44 : 168, gap: 1, p: 0.75 }}>
       {active ? <Stop /> : <VolumeUp />}{!compact && (active ? "Dừng" : label)}
     </Button>
@@ -156,6 +159,7 @@ function Program() {
           </Stack>
         </div>
       ) : <Typography component="h1">Không tìm thấy chữ cái</Typography>}
+      <Button component="a" href="/alphabet/names/credits.txt" target="_blank" rel="noreferrer" sx={{ mt: 2, fontSize: 12 }}>Tên chữ · Wikimedia Commons</Button>
       <Button component="a" href="/ipa/art/LICENSE.txt" target="_blank" rel="noreferrer" sx={{ mt: 2, fontSize: 12 }}>Hình · Microsoft Fluent Emoji</Button>
     </Box>
   );

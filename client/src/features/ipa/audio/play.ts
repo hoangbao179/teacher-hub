@@ -20,7 +20,7 @@ export function createAudio() {
     key: string,
     text: string,
     done?: () => void,
-    clip?: { src: string; start: number; end: number },
+    clip?: { src: string; start: number; end: number } | { src: string; fallback: "speech" },
     fixed = false,
   ) {
     if (state.locked) return;
@@ -94,7 +94,7 @@ export function createAudio() {
     const a = new Audio();
     const fallback = () => {
       if (id === generation && a.onerror) {
-        if (clip || fixed) fail();
+        if (fixed || (clip && "start" in clip)) fail();
         else speech();
       }
     };
@@ -108,7 +108,7 @@ export function createAudio() {
     a.src = clip?.src ?? "/ipa/En-us-" + text + ".ogg";
     a.playbackRate = state.rate;
     if ("preservesPitch" in a) a.preservesPitch = true;
-    if (clip) {
+    if (clip && "start" in clip) {
       a.currentTime = Math.max(0, clip.start - 0.06);
       a.ontimeupdate = () => {
         if (a.currentTime >= clip.end + 0.08) finish();
