@@ -143,8 +143,11 @@ try {
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${origin}/sach`, { waitUntil: "networkidle" });
-  assert(await page.getByTestId("header-books").getAttribute("aria-current") === "page", "Books header section is not active");
-  assert(await page.getByTestId("header-learning").getAttribute("href") === "/hoc", "Books header cannot switch to learning");
+  await page.getByTestId("header-learning").click();
+  assert(await page.getByRole("menuitem", { name: "Tủ sách tiếng Anh" }).getAttribute("aria-current") === "page", "Books header section is not active");
+  assert(await page.getByRole("menuitem", { name: "Góc tự học" }).getAttribute("href") === "/hoc", "Books header cannot switch to learning");
+  await page.keyboard.press("Escape");
+  await page.getByRole("menu").waitFor({ state: "hidden" });
   assert(await page.getByTestId("header-contact").getAttribute("href") === "/#contact", "Books header has no contact route");
   assert(await page.getByRole("heading", { name: "Sách học sinh và tài liệu giáo viên", level: 1 }).isVisible(), "New library hero is missing");
   assert(await page.getByRole("button", { name: "Sách học sinh", exact: true }).getAttribute("aria-pressed") === "true", "Student books must be selected by default");

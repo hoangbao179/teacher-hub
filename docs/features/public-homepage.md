@@ -8,7 +8,7 @@ không gọi API quản trị và không công khai học phí.
 - `client/src/content/publicHome.ts` là source of truth cho nội dung, liên hệ,
   địa điểm, chương trình và đường dẫn media của Homepage.
 - Homepage marketing chỉ giới thiệu dịch vụ dạy học sinh lớp 1–9, gồm tiểu học và
-  THCS. Điều hướng gồm logo về trang chủ, Tủ sách, Liên hệ và Tự học.
+  THCS. Điều hướng gồm logo về trang chủ, menu Học tập và Liên hệ. Menu mở bằng phím hoặc chạm, dẫn đến Góc tự học, bảng A–Z, IPA và Tủ sách. Escape, chọn mục hoặc nhấn bên ngoài sẽ đóng menu.
 - Homepage có đúng một H1: `Cô Vy dạy tiếng Anh tại Huế`.
 - Hero có hai liên kết học liệu duy nhất dẫn tới `/hoc` và `/sach`; không lặp lại hai
   CTA này thành section lớn phía dưới.
@@ -17,10 +17,10 @@ không gọi API quản trị và không công khai học phí.
 - Ba nhóm chương trình gồm tiếng Anh nền tảng, tiếng Anh THCS và luyện thi theo
   mục tiêu.
 - Testimonial chỉ dùng phản hồi ẩn danh dựa trên chia sẻ thực tế đã được chủ
-  website xác nhận; hiển thị một hoặc hai phản hồi và tự chuyển sau 8 giây, không dùng avatar
+  website xác nhận; hiển thị một hoặc hai phản hồi trên nền xanh toàn chiều rộng, không dùng avatar
   giả, số sao, điểm số hoặc review schema. Tự chuyển được tắt khi người dùng bật
   `prefers-reduced-motion`.
-- Video hiển thị một phần mục kế tiếp trên điện thoại, hai mục từ 768 px và ba mục từ 1024 px. Tự chuyển sau 5,6 giây. Hai carousel có điều khiển lùi, tiến, vuốt, tắt tự chuyển và chỉ báo vị trí. Chỉ chuyển khi có nội dung ngoài khung, đang trong vùng nhìn và không có tương tác. Gỡ trình phát khi đổi trang video.
+- Video hiển thị một phần mục kế tiếp trên điện thoại, hai mục từ 768 px và ba mục từ 1024 px. Các thẻ trôi liên tục theo vòng, phản hồi chậm hơn video. Có thể vuốt, lùi, tiến hoặc tắt tự chuyển. Dừng khi ngoài màn hình, tab ẩn, có tương tác, focus bàn phím hoặc đang mở video. Chế độ giảm chuyển động chỉ cho chuyển thủ công. Gỡ trình phát khi đổi trang video.
 - Video hiện tại là tài liệu tham khảo bên ngoài, không được mô tả là video hoặc
   phương pháp giảng dạy do cô Vy thực hiện. Iframe YouTube chỉ tải sau tương tác.
 

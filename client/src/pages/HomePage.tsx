@@ -95,7 +95,7 @@ function LearningVideo({ video, playing, toggle }: { video: (typeof content.vide
         <Typography component="h3" variant="h6">{video.title}</Typography>
         <Typography color="text.secondary" sx={{ mt: 0.5 }}>{video.description}</Typography>
         <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
-          <Button href={video.url} target="_blank" rel="noopener noreferrer">Mở trên YouTube</Button>
+          {(playing || !id) && <Button href={video.url} target="_blank" rel="noopener noreferrer">Mở trên YouTube</Button>}
           {playing && <Button onClick={toggle}>Đóng video</Button>}
         </Stack>
       </CardContent>
@@ -355,7 +355,9 @@ export function HomePage() {
               render={(index, playing, toggle) => <LearningVideo video={content.videos[index]} playing={playing} toggle={toggle} />} />
           </Box>
 
-          <Box component="section" id="feedback" aria-label="Phản hồi phụ huynh" sx={{ ...sectionSx, bgcolor: "#edf5ef", position: "relative", pt: { xs: 4, sm: 4, md: 2 }, pb: { xs: 4, sm: 4, md: 4 } }}>
+        </Container>
+        <Box component="section" id="feedback" aria-label="Phản hồi phụ huynh" sx={{ ...sectionSx, bgcolor: "#edf5ef", position: "relative", py: 4 }}>
+          <Container maxWidth="lg">
             <Typography variant="overline" color="primary">PHỤ HUYNH CHIA SẺ</Typography>
             <Typography component="h2" variant="h4" sx={{ mt: 1 }}>Những thay đổi phụ huynh nhận thấy</Typography>
             <StudyCarousel kind="testimonial" count={content.testimonials.length}
@@ -375,8 +377,10 @@ export function HomePage() {
                     </Card>
                   );
               }} />
-          </Box>
+          </Container>
+        </Box>
 
+        <Container maxWidth="lg">
           <Box component="section" id="contact" aria-labelledby="contact-heading" data-testid="contact-section" sx={{ ...compactSectionSx, pt: { xs: 2, sm: 3, md: 2 }, scrollMarginTop: 72 }}>
             <Box sx={{ width: "100%", maxWidth: 1152, boxSizing: "border-box", mx: "auto", px: { xs: 2, sm: 4 }, py: { xs: 3, sm: 4 }, textAlign: { sm: "center" }, borderTop: "1px solid", borderColor: studio.border, background: studio.paper }}>
               <MenuBook color="primary" sx={{ fontSize: 30 }} />
