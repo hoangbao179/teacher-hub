@@ -385,7 +385,7 @@
   background: #eef5ef;
   border-radius: var(--studio-radius);
 }
-.lab .cue-pair, .lab .voice-cue {
+.lab .cue-pair {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -394,9 +394,13 @@
 }
 .lab .cue-pair strong { flex: 1; }
 .lab .cue-pair span { font-size: 28px; color: var(--studio-primary); }
-.lab .voice-cue { margin-top: 10px; color: var(--studio-plum); }
+
 .lab .guide .panes { align-items: start; }
 .lab .sample .audio { margin: 8px 0; }
+.lab .sample > .audio:not(:hover):not(:focus-visible) {
+  background: transparent;
+  color: var(--studio-primary);
+}
 .lab .lesson-actions > :first-child { min-height: 52px; }
 @media (max-width: 500px) {
   .lab .lesson-actions { gap: 8px; }
@@ -410,4 +414,36 @@
   color: var(--studio-primary);
   font: 600 14px Arial, sans-serif;
   fill: var(--studio-ink);
+}
+
+.lab .anchor-word > :first-child {
+  width: 100%;
+  max-width: 116px;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.lab .phonetic-card {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fffdf4;
+  color: var(--studio-plum);
+  font-size: clamp(17px, 3vw, 22px);
+  overflow-wrap: anywhere;
+}
+.lab .listen-tools {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}
+.lab .listen-tools select.pace {
+  display: block;
+  width: auto;
+  padding: 6px;
+  color: var(--studio-ink);
+  font: inherit;
+  border: 1px solid var(--studio-line);
+  border-radius: 14px;
 }

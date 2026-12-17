@@ -15,21 +15,22 @@ export function Guide({ sound: s }: { sound: Sound }) {
   return (
     <section className="guide">
       <h2>Cùng đọc /{s.ipa}/ nhé!</h2>
-      <div role="group" aria-label="Hướng dẫn" className="lesson-switch">
-        <button aria-pressed={!tips} onClick={() => setTips(false)}>Khẩu hình</button>
-        <button aria-pressed={tips} onClick={() => setTips(true)}>Mẹo của cô Vy</button>
-      </div>
-      <Articulation sound={s} />
       <div className="panes" aria-live="polite">
-        <ol aria-hidden={tips}>
+        <ol inert={tips} aria-hidden={tips}>
+          <li>Nhìn vào gương hoặc xem miệng người nói trong video.</li>
           <li>{s.tip}</li>
-          <li>Đặt nhẹ hai ngón tay lên cổ, thử đọc /{s.ipa}/ và cảm nhận.</li>
+          <li>Chạm nhẹ vào cổ khi đọc /{s.ipa}/. {s.voiced ? "Em cảm thấy cổ rung." : "Cổ không rung."}</li>
+          <li>Nghe lại “{s.word}” rồi nhắc lại thật chậm.</li>
         </ol>
-        <div aria-hidden={!tips}>
+        <div inert={!tips} aria-hidden={!tips}>
+          <Articulation sound={s} />
           <p>{s.mistake}</p>
           <p>{s.voiced ? "Âm hữu thanh." : "Âm vô thanh."} Thử nói thật chậm rồi nghe lại từ mẫu.</p>
         </div>
       </div>
+      <button aria-pressed={tips} onClick={() => setTips(!tips)}>
+        {tips ? "Khẩu hình" : "Mẹo của cô Vy"}
+      </button>
       <button
         className="film"
         aria-label={"Xem video " + title}
