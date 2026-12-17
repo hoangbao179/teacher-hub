@@ -54,7 +54,11 @@ npm -w client run assets:seo -- --brand-only
 ## Video và phản hồi
 
 Video hiện tại là tài liệu học tiếng Anh tham khảo bên ngoài. Player
-`youtube-nocookie.com` chỉ được tạo sau tương tác.
+`youtube-nocookie.com` chỉ được tạo sau tương tác. Sửa danh sách videos trong client/src/content/publicHome.ts.
+Kiểm tra đúng kênh, nội dung, oEmbed, trạng thái phát và quyền nhúng trước khi đưa vào.
+Ghi tên kênh ở mô tả. Thumbnail 16:9 tải khi cần. Dùng liên kết trực tiếp nếu video bị chặn.
+Carousel hiển thị tối đa ba video, hai phản hồi. Khoảng chuyển lần lượt 5,6 và 8 giây.
+Hiện có ba phản hồi đã xác minh. Khi bổ sung, cập nhật dữ liệu kỳ vọng của E2E tương ứng.
 
 Không thêm testimonial vào public source nếu chưa có dữ liệu thật, xác minh và
 quyền công khai. Không thêm review structured data.

@@ -1,3 +1,5 @@
+import Alphabet from "./features/alphabet/Alphabet";
+import LearningHome from "./features/learning/LearningHome";
 import { CssBaseline, ThemeProvider } from "@mui/material";
 import { renderToString } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -46,6 +48,8 @@ export function renderLearningRoute(pathname: string) {
       <MemoryRouter initialEntries={[pathname]}>
         <Routes>
           <Route path="/hoc/ipa/*" element={<IpaLab />} />
+          <Route path="/hoc" element={<LearningHome />} />
+          <Route path="/hoc/alphabet/*" element={<Alphabet />} />
           <Route path="/hoc/*" element={<IpaLab />} />
         </Routes>
       </MemoryRouter>

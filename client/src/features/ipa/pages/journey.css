@@ -28,30 +28,6 @@
 .lab progress::-moz-progress-bar {
   background: var(--studio-primary);
 }
-.lab .poses {
-  justify-content: center;
-  display: flex;
-  align-items: center;
-  font-size: 28px;
-}
-.lab .poses svg {
-  width: 42%;
-  max-width: 135px;
-}
-.lab .glide svg {
-  animation: ipa-glide 2.6s ease-in-out 2;
-}
-.lab .glide svg:last-child {
-  animation-delay: 1.3s;
-}
-@keyframes ipa-glide {
-  25% {
-    transform: scale(1.1);
-  }
-  50% {
-    transform: scale(1);
-  }
-}
 .lab .option {
   flex-direction: column;
   font-size: 18px;

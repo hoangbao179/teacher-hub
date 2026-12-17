@@ -1,3 +1,4 @@
+import { StudyCarousel } from "../components/StudyCarousel";
 import { ThemeProvider } from "@mui/material/styles";
 import { publicLearningTheme, publicUiTokens as studio } from "../theme";
 import {
@@ -29,8 +30,6 @@ import {
   IconButton,
   Stack,
   Typography,
-  useMediaQuery,
-  useTheme,
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -48,9 +47,8 @@ function youtubeId(url: string): string | null {
   }
 }
 
-function LearningVideo({ video }: { video: (typeof content.videos)[number] }) {
+function LearningVideo({ video, playing, toggle }: { video: (typeof content.videos)[number]; playing: boolean; toggle: () => void }) {
   const id = youtubeId(video.url);
-  const [playing, setPlaying] = useState(false);
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
 
   return (
@@ -66,21 +64,22 @@ function LearningVideo({ video }: { video: (typeof content.videos)[number] }) {
             loading="lazy"
             sx={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", border: 0 }}
           />
-        ) : id && !thumbnailFailed ? (
+        ) : id ? (
           <>
-            <Box
+            {thumbnailFailed && <Typography sx={{ p: 2, color: "text.secondary" }}>Xem trên YouTube</Typography>}
+            {!thumbnailFailed && <Box
               component="img"
-              src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`}
+              src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
               alt=""
               width="1280"
               height="720"
               loading="lazy"
               onError={() => setThumbnailFailed(true)}
               sx={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.9 }}
-            />
+            />}
             <IconButton
               aria-label={`Phát video: ${video.title}`}
-              onClick={() => setPlaying(true)}
+              onClick={toggle}
               sx={{ position: "absolute", inset: 0, m: "auto", width: 58, height: 58, bgcolor: "white", color: "primary.main", "&:hover": { bgcolor: "grey.100" } }}
             >
               <PlayArrow fontSize="large" />
@@ -95,6 +94,10 @@ function LearningVideo({ video }: { video: (typeof content.videos)[number] }) {
       <CardContent sx={{ flex: 1 }}>
         <Typography component="h3" variant="h6">{video.title}</Typography>
         <Typography color="text.secondary" sx={{ mt: 0.5 }}>{video.description}</Typography>
+        <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}>
+          <Button href={video.url} target="_blank" rel="noopener noreferrer">Mở trên YouTube</Button>
+          {playing && <Button onClick={toggle}>Đóng video</Button>}
+        </Stack>
       </CardContent>
     </Card>
   );
@@ -165,10 +168,7 @@ function LocationMapPanel({ apiKey, onError }: { apiKey: string; onError: () => 
 }
 
 export function HomePage() {
-  const [activeTestimonial, setActiveTestimonial] = useState(0);
   const [mapFailed, setMapFailed] = useState(false);
-  const theme = useTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const mapsEmbedApiKey = import.meta.env.VITE_GOOGLE_MAPS_EMBED_API_KEY?.trim();
   const showMap = Boolean(mapsEmbedApiKey) && !mapFailed;
 
@@ -176,13 +176,7 @@ export function HomePage() {
     if (window.location.hash === "#contact") document.getElementById("contact")?.scrollIntoView();
   }, []);
 
-  useEffect(() => {
-    if (isDesktop || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const interval = window.setInterval(() => {
-      setActiveTestimonial((current) => (current + 1) % content.testimonials.length);
-    }, 3000);
-    return () => window.clearInterval(interval);
-  }, [isDesktop]);
+
 
   return (
     <ThemeProvider theme={publicLearningTheme}>
@@ -237,7 +231,7 @@ export function HomePage() {
           </Container>
         </Box>
 
-        <Box component="section" id="trust" aria-label="Thông tin tin cậy" data-testid="homepage-trust-strip" sx={{ bgcolor: "#fff", py: { xs: 2.5, md: 3 } }}>
+        <Box component="section" id="trust" aria-label="Thông tin tin cậy" data-testid="homepage-trust-strip" sx={{ bgcolor: "#eaf4ee", py: { xs: 2.5, md: 3 } }}>
           <Container maxWidth="lg">
             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" }, gap: { xs: 1, sm: 1.5 } }}>
               {content.trustItems.map((item, index) => {
@@ -357,31 +351,19 @@ export function HomePage() {
             <Typography variant="overline" color="primary">VIDEO HỌC TẬP</Typography>
             <Typography id="videos-heading" component="h2" variant="h4" sx={{ mt: 1 }}>Xem thử cách tiếp cận bài học</Typography>
             <Typography color="text.secondary" sx={{ mt: 1 }}>Video tham khảo để luyện nghe và ghi nhớ từ vựng qua ngữ cảnh.</Typography>
-            <Box data-testid="learning-video-list" sx={{ display: { xs: "flex", md: "grid" }, gridTemplateColumns: { md: "repeat(2, minmax(0, 1fr))" }, gap: { xs: 1.5, md: 2.5 }, mt: 3.5, overflowX: { xs: "auto", md: "visible" }, scrollSnapType: { xs: "x mandatory", md: "none" }, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}>
-              {content.videos.map((video) => <Box key={video.url} sx={{ flex: { xs: "0 0 85vw", md: "initial" }, maxWidth: { xs: 560, md: "none" }, scrollSnapAlign: "start" }}><LearningVideo video={video} /></Box>)}
-            </Box>
+            <StudyCarousel kind="learning-video" count={content.videos.length}
+              render={(index, playing, toggle) => <LearningVideo video={content.videos[index]} playing={playing} toggle={toggle} />} />
           </Box>
 
-          <Box component="section" id="feedback" aria-label="Phản hồi phụ huynh" sx={{ ...sectionSx, position: "relative", pt: { xs: 4, sm: 4, md: 2 }, pb: { xs: 4, sm: 4, md: 4 } }}>
+          <Box component="section" id="feedback" aria-label="Phản hồi phụ huynh" sx={{ ...sectionSx, bgcolor: "#edf5ef", position: "relative", pt: { xs: 4, sm: 4, md: 2 }, pb: { xs: 4, sm: 4, md: 4 } }}>
             <Typography variant="overline" color="primary">PHỤ HUYNH CHIA SẺ</Typography>
-            <Typography component="h2" variant="h4" sx={{ display: { xs: "none", md: "block" }, mt: 1 }}>Những thay đổi phụ huynh nhận thấy</Typography>
-            <Box data-testid="testimonial-list" sx={{ width: "100%", maxWidth: 1152, mt: { xs: 2, md: 3 }, mx: "auto", overflow: "hidden", borderRadius: 3 }}>
-              <Box
-                data-testid="testimonial-track"
-                sx={{
-                  display: { xs: "flex", md: "grid" },
-                  gridTemplateColumns: { md: "repeat(3, minmax(0, 1fr))" },
-                  gap: { md: 2.5 },
-                  alignItems: "stretch",
-                  transform: { xs: `translateX(-${activeTestimonial * 100}%)`, md: "none" },
-                  transition: { xs: "transform 420ms ease", md: "none" },
-                  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
-                }}
-              >
-                {content.testimonials.map((item, index) => {
+            <Typography component="h2" variant="h4" sx={{ mt: 1 }}>Những thay đổi phụ huynh nhận thấy</Typography>
+            <StudyCarousel kind="testimonial" count={content.testimonials.length}
+              render={(index) => {
+                  const item = content.testimonials[index];
                   const tone = testimonialTone[index % testimonialTone.length];
                   return (
-                    <Card component="figure" aria-hidden={isDesktop ? undefined : index !== activeTestimonial} key={item.id} variant="outlined" sx={{ m: 0, flex: { xs: "0 0 100%", md: "initial" }, minWidth: 0, height: { md: "100%" }, borderRadius: 3, background: tone.background, borderColor: tone.border, boxShadow: "0 8px 22px rgba(57,42,94,.06)" }}>
+                    <Card component="figure" key={item.id} variant="outlined" sx={{ m: 0, minWidth: 0, height: { md: "100%" }, borderRadius: 3, background: tone.background, borderColor: tone.border, boxShadow: "0 8px 22px rgba(57,42,94,.06)" }}>
                       <CardContent sx={{ width: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", p: { xs: 2.5, md: 4 }, "&:last-child": { pb: { xs: 2.5, md: 4 } } }}>
                         <FormatQuote aria-hidden="true" sx={{ color: tone.accent, fontSize: 30, mb: 0.5 }} />
                         <Typography component="blockquote" sx={{ m: 0, fontSize: { xs: 16, md: "inherit" }, lineHeight: { xs: 1.55, md: "inherit" } }}>{item.quote}</Typography>
@@ -392,14 +374,7 @@ export function HomePage() {
                       </CardContent>
                     </Card>
                   );
-                })}
-              </Box>
-            </Box>
-            <Stack data-testid="testimonial-dots" direction="row" aria-hidden="true" sx={{ display: { xs: "flex", md: "none" }, width: "100%", maxWidth: 1152, mx: "auto", justifyContent: "center", gap: 0.75, mt: 1.5 }}>
-              {content.testimonials.map((item, index) => (
-                <Box key={item.id} sx={{ width: index === activeTestimonial ? 20 : 7, height: 7, borderRadius: 4, bgcolor: index === activeTestimonial ? "primary.main" : "action.disabled", transition: "width 200ms ease", "@media (prefers-reduced-motion: reduce)": { transition: "none" } }} />
-              ))}
-            </Stack>
+              }} />
           </Box>
 
           <Box component="section" id="contact" aria-labelledby="contact-heading" data-testid="contact-section" sx={{ ...compactSectionSx, pt: { xs: 2, sm: 3, md: 2 }, scrollMarginTop: 72 }}>

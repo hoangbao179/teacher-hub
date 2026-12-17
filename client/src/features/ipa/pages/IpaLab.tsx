@@ -46,6 +46,7 @@ function Home({ current }: { current: Sound }) {
   const suggestion = sounds.find((s) => !steps.done.includes(s.word));
   return (
     <>
+      <Link to="/hoc">← Góc tự học</Link>
       <div className="contents">
         <section className="banner" data-testid="ipa-home">
           <div>
@@ -110,7 +111,7 @@ export default function IpaLab() {
     return audio.stop;
   }, [pathname, query, audio]);
   if (!/^\/hoc(?:\/ipa(?:\/.*)?)?\/?$/.test(pathname))
-    return <Navigate to="/hoc" replace />;
+    return <Navigate to="/hoc/ipa" replace />;
   const { history, last } = data;
   const current = byWord(query.get("word") ?? last) ?? sounds[0];
   const record = (attempt: Attempt) =>
@@ -149,7 +150,7 @@ export default function IpaLab() {
             {!["/hoc", "/hoc/ipa"].includes(pathname.replace(/\/$/, "")) && (
               <nav className="row">
                 <Mascot />
-                <Link to="/hoc">Luyện phát âm</Link>
+                <Link to={root}>Luyện phát âm</Link>
                 {pathname.includes("/sound/") && (
                   <Link to={root + "/chart"}>Bảng IPA</Link>
                 )}
@@ -198,7 +199,7 @@ export default function IpaLab() {
                 element={
                   <p>
                     Không tìm thấy bài học.{" "}
-                    <Link to="/hoc">Về trang phát âm</Link>
+                    <Link to={root}>Về trang phát âm</Link>
                   </p>
                 }
               />
