@@ -202,13 +202,15 @@ try {
   assert((await headerMarkResponse.text()).includes("sách mở và hoa hồng"), "Header mark must contain the new book-and-rose artwork");
   assert(await header.locator('img[src="/logo-covy.svg"]').count() === 0, "Stacked wordmark must not appear in the Header");
   assert(await page.getByTestId("header-home").count() === 0, "Redundant Home button remains in the Header");
-  assert(await header.getByRole("link", { name: "Tự học", exact: true }).count() === 1, "Learning link must be in the Homepage Header");
-  assert(await header.getByRole("link", { name: "Tủ sách", exact: true }).count() === 1, "Books link must be in the Homepage Header");
   assert(await header.getByRole("link", { name: "Liên hệ", exact: true }).isVisible(), "Mobile Contact link is missing");
-  assert(await header.getByRole("link", { name: "Tự học", exact: true }).isVisible(), "Mobile IPA button is missing");
-  assert(await page.getByTestId("header-learning").count() === 1, "IPA link must exist only once in the Header");
-  assert(await page.getByTestId("header-learning").getAttribute("href") === "/hoc", "IPA must link directly to the public route");
-  const ipaButton = page.getByTestId("header-learning");
+  const ipaButton = header.getByRole("button", { name: "Học tập" });
+  await ipaButton.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menu").waitFor();
+  assert(JSON.stringify(await page.getByRole("menuitem").evaluateAll(nodes => nodes.map(n => n.getAttribute("href")))) ===
+    JSON.stringify(["/hoc/alphabet", "/hoc/ipa", "/sach"]), "Wrong learning routes");
+  await page.keyboard.press("Escape");
+  await page.getByRole("menu").waitFor({ state: "hidden" });
   const assertIPAColors = async (state) => {
     const colors = await ipaButton.evaluate((element) => {
       const style = window.getComputedStyle(element);
@@ -241,7 +243,12 @@ try {
     }, asset);
     assert(loaded, `Brand SVG failed to decode: ${asset}`);
   }
-  await page.getByTestId("header-learning").click();
+  await ipaButton.click();
+  await page.getByRole("menuitem", { name: "Luyện phát âm IPA" }).click();
+  await page.getByTestId("ipa-home").waitFor();
+  await page.getByRole("menu").waitFor({ state: "hidden" });
+  await page.getByTestId("header-logo-link").click();
+  await page.getByTestId("homepage-hero-learning").click();
   await page.waitForURL(`${origin}/hoc`);
   await page.getByTestId("learning-home").waitFor();
   await page.reload({ waitUntil: "networkidle" });
@@ -331,8 +338,14 @@ try {
   assert(await firstTestimonial.locator("..").getAttribute("aria-hidden") === "false", "The first testimonial must be initially visible");
   await page.mouse.move(0, 0);
   await page.locator("#feedback").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(8400);
-  assert(await secondTestimonial.locator("..").getAttribute("aria-hidden") === "false", "Testimonials must advance automatically after eight seconds");
+  const left = () => secondTestimonial.evaluate(el => el.getBoundingClientRect().left);
+  const start = await left();
+  await page.waitForTimeout(1000);
+  const middle = await left();
+  await page.waitForTimeout(1000);
+  assert(start - middle > 3 && middle - await left() > 3, "Testimonials must drift continuously");
+  await page.getByRole("button", { name: "Tắt tự chuyển phản hồi" }).click();
+  assert(await firstTestimonial.evaluate(el => Math.abs(el.getBoundingClientRect().left - el.closest('[data-testid="testimonial-list"]').getBoundingClientRect().left) < 1), "Paused quote should be fully aligned");
   const sectionOrder = await page.locator("main section").evaluateAll((sections) => sections.map((section) => section.id).filter(Boolean));
   for (const [before, after] of [["hero", "trust"], ["trust", "about"], ["about", "programs"], ["programs", "method"], ["method", "locations"], ["locations", "videos"], ["videos", "feedback"], ["feedback", "contact"]]) {
     assert(sectionOrder.indexOf(before) < sectionOrder.indexOf(after), `Homepage section order is incorrect: ${before} must precede ${after}`);
@@ -371,7 +384,17 @@ try {
   assert(await page.locator('picture source[type="image/webp"]').count() === 1, "Responsive WebP source is missing");
 
   assert(await page.locator('iframe[src*="youtube"]').count() === 0, "YouTube iframe loaded before interaction");
-  await page.getByRole("button", { name: /Phát video:/ }).first().click();
+  const videos = page.getByTestId("learning-video-track");
+  await page.getByTestId("learning-video-list").scrollIntoViewIfNeeded();
+  const initial = await videos.evaluate(el => el.firstElementChild.textContent);
+  await page.getByRole("button", { name: "Xem video trước" }).click();
+  assert(await videos.evaluate(el => el.firstElementChild.textContent) !== initial, "Back must wrap to the last video");
+  await page.waitForFunction(expected => document.querySelector('[data-testid="learning-video-track"]').firstElementChild.textContent === expected, initial);
+  assert(await videos.evaluate(el => Math.abs(el.getBoundingClientRect().left - el.parentElement.getBoundingClientRect().left) < 6), "Track jumped at loop boundary");
+  const playButton = page.getByRole("button", { name: /Phát video:/ }).first();
+  const rect = await playButton.boundingBox();
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await playButton.click();
   const players = page.locator('iframe[src*="youtube-nocookie.com/embed/"]');
   await players.first().waitFor();
   await page.getByRole("button", { name: /Phát video:/ }).nth(1).click();
@@ -382,9 +405,17 @@ try {
   await page.getByRole("button", { name: "Bật tự chuyển video" }).waitFor();
 
   const track = page.getByTestId("learning-video-track");
+  const pausedAt = await track.evaluate(el => el.style.transform);
+  await page.waitForTimeout(200);
+  assert(await track.evaluate(el => el.style.transform) === pausedAt, "Pause did not hold");
+  await page.getByRole("button", { name: "Bật tự chuyển video" }).click();
+  await page.waitForFunction(value => document.querySelector('[data-testid="learning-video-track"]').style.transform !== value, pausedAt);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.getByRole("button", { name: "Bật tự chuyển video" }).waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: "Tắt tự chuyển video" }).waitFor({ state: "hidden" });
   assert(await track.evaluate(el => window.getComputedStyle(el).transitionDuration) === "0s", "Reduced motion should disable animation");
+  const stationary = await track.evaluate(el => el.style.transform);
+  await page.waitForTimeout(250);
+  assert(await track.evaluate(el => el.style.transform) === stationary, "Reduced motion must stop automatic drift");
   const swipe = async kind => {
     const list = page.getByTestId(kind + "-list");
     await list.evaluate(el => {
@@ -392,10 +423,12 @@ try {
       el.dispatchEvent(Object.assign(new window.Event("touchend", { bubbles: true }), { changedTouches: [{ clientX: 80 }] }));
     });
   };
+  const nextTitle = await track.locator(":scope > div").nth(1).innerText();
   await swipe("learning-video");
-  assert((await track.locator('[aria-hidden="false"]').first().innerText()).includes("Cùng hát"), "Video swipe must advance");
+  assert(await track.locator('[aria-hidden="false"]').first().innerText() === nextTitle, "Video swipe must advance");
+  const firstQuote = await page.getByTestId("testimonial-track").locator(":scope > div").first().innerText();
   await swipe("testimonial");
-  assert(await page.getByTestId("testimonial-track").locator(":scope > div").first().getAttribute("aria-hidden") === "true", "Swipe must advance testimonials");
+  assert(await page.getByTestId("testimonial-track").locator(":scope > div").first().innerText() !== firstQuote, "Swipe must advance testimonials");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const viewports = [
     { width: 360, height: 800 },
@@ -439,6 +472,7 @@ try {
         brandDisplay: brandStyle?.display ?? "",
         brandColor: brandStyle?.color ?? "",
         brandBackgroundColor: brandStyle?.backgroundColor ?? "",
+        contactFirst: links[0].getBoundingClientRect().right <= links[1].getBoundingClientRect().left,
         linkColors: linkStyles.map((style) => style.color),
         linkBackgroundColors: linkStyles.map((style) => style.backgroundColor),
         linkMetrics: links.map((link) => {
@@ -459,6 +493,7 @@ try {
     assert(metrics.brandScrollWidth <= metrics.brandClientWidth, `Header brand is truncated at ${viewport.width}px`);
     assert(metrics.brandTextOverflow !== "ellipsis", `Header brand uses ellipsis at ${viewport.width}px`);
     assert(metrics.linkMetrics.every((link) => link.whiteSpace === "nowrap"), `Header link wraps at ${viewport.width}px`);
+    assert(metrics.contactFirst, "Học tập must be to the right of Liên hệ");
     assert(metrics.linkColors[0] !== metrics.linkColors[1], `IPA button must remain distinct from Contact at ${viewport.width}px`);
     assert(metrics.linkBackgroundColors[0] === "rgba(0, 0, 0, 0)", `Contact link has a background at ${viewport.width}px`);
     assert(metrics.linkBackgroundColors[1] !== "rgba(0, 0, 0, 0)", `IPA button has no background at ${viewport.width}px`);
@@ -570,7 +605,8 @@ try {
         visibleCardCount: cards.filter((card) => Math.min(card.right, listRect.right) - Math.max(card.left, listRect.left) >= card.width - 1).length,
         cardAriaHidden: cardElements.map((card) => card.parentElement.getAttribute("aria-hidden")),
         listOverflow: list.scrollWidth - list.clientWidth,
-        sectionWidth: sectionRect.width,
+        sectionWidth: section.querySelector(".MuiContainer-root").clientWidth - 2 * parseFloat(window.getComputedStyle(section.querySelector(".MuiContainer-root")).paddingLeft),
+        fullWidth: sectionRect.width === document.documentElement.clientWidth,
         centerOffset: Math.abs((listRect.left + listRect.right) / 2 - (sectionRect.left + sectionRect.right) / 2),
         contentWidths: contents.map((content) => content.getBoundingClientRect().width),
         contentPaddingLeft: contents.map((content) => Number.parseFloat(window.getComputedStyle(content).paddingLeft)),
@@ -590,6 +626,7 @@ try {
     assert(sliderMetrics !== null, `Testimonial slider is missing at ${viewport.width}px`);
     if (viewport.width < 768) {
       assert(sliderMetrics.cards.every((card) => Math.abs(card.width - sliderMetrics.listWidth) <= 1), `Each mobile testimonial slide must fill the slider at ${viewport.width}px`);
+      assert(sliderMetrics.fullWidth, "Feedback background must span the page");
       assert(sliderMetrics.listOverflow > sliderMetrics.listWidth, `Mobile testimonial track is not wider than one slide at ${viewport.width}px`);
       assert(sliderMetrics.visibleCardCount === 1, `Mobile must show exactly one testimonial at ${viewport.width}px`);
       assert(sliderMetrics.dotsDisplay !== "none", `Mobile testimonial dots are hidden at ${viewport.width}px`);

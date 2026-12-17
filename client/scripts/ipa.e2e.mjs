@@ -159,9 +159,12 @@ try {
     await page.setViewportSize({ width, height: 900 });
     await page.evaluate(() => document.fonts.ready);
     const before = await positions();
-    await button("Nghe từ").hover();
+    assert.deepEqual(await page.locator(".speed-picker option").allTextContents(), ["Chậm", "Bình thường", "Nhanh"]);
+    assert.deepEqual(await page.locator(".word-choices button").allTextContents(), ["cat", "bag", "apple"]);
+    assert.ok(await page.locator(".listen-page").evaluate(el => el.scrollWidth <= el.clientWidth));
+    await button("Nghe cat").hover();
     await page.waitForTimeout(220);
-    assert.equal(await button("Nghe từ").evaluate(el => window.getComputedStyle(el).backgroundColor), "rgb(11, 98, 92)");
+    assert.equal(await button("Nghe cat").evaluate(el => window.getComputedStyle(el).backgroundColor), "rgb(11, 98, 92)");
     await button("Câu").click();
     await button("Ví dụ sau").click();
     await button("Mẹo của cô Vy").click();
@@ -171,19 +174,33 @@ try {
     await button("Từ").click();
     await button("Khẩu hình").click();
   }
+  await page.evaluate(() => {
+    window.spoken = [];
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+    window.speechSynthesis.getVoices = () => [{ lang: "en-US", localService: true }];
+    window.speechSynthesis.speak = item => {
+      window.spoken.push(item.text);
+      item.onstart();
+      window.setTimeout(() => item.onend?.(), 100);
+    };
+  });
+  await button("Nghe apple").click();
+  assert.equal(await page.locator(".word-choices [aria-current]").innerText(), "apple");
+  assert.equal(await page.locator(".phonetic-card").innerText(), "apple");
+  assert.deepEqual(await page.evaluate(() => window.spoken.splice(0)), ["apple"]);
+  await button("Nghe các ví dụ").click();
+  await page.waitForFunction(() => window.spoken.length === 2);
+  assert.deepEqual(await page.evaluate(() => window.spoken), ["bag", "apple"]);
+  await button("Nghe các ví dụ").waitFor();
+  assert.equal(await page.locator(".phonetic-card").innerText(), "apple");
   await button("Hoàn thành bài").click();
   await page.locator(".lab nav a").first().click();
   await page.getByRole("link", { name: /Học tiếp/ }).click();
   await page.waitForURL("**/sound/cat");
   for (const rate of [1, 0.75, 1.25]) {
     await button("Từ").click();
-    await button(
-      { 1: "Bình thường", 0.75: "Chậm", 1.25: "Nhanh" }[rate] +
-        " " +
-        rate +
-        "×",
-    ).click();
-    await button("Nghe từ").click();
+    await page.getByLabel("Tốc độ nghe").selectOption(String(rate));
+    await button("Nghe cat").click();
     assert.equal(
       await page.evaluate(() => window.players.at(-1).playbackRate),
       rate,
@@ -201,8 +218,8 @@ try {
   await button("Phân biệt").click();
   await button("hot").waitFor();
   assert.equal(
-    await button("Nhanh 1.25×").getAttribute("aria-pressed"),
-    "true",
+    await page.getByLabel("Tốc độ nghe").inputValue(),
+    "1.25",
   );
   assert.ok(await page.evaluate(() => window.players.every((a) => a.paused)));
   await page.goto(origin + "/hoc/ipa/games");
