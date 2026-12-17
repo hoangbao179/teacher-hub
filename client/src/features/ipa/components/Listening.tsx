@@ -1,4 +1,5 @@
-﻿import { useState } from "react";
+﻿import { KeyboardArrowDown, StopRounded, VolumeUpRounded } from "@mui/icons-material";
+import { useState } from "react";
 import { useAudio } from "../audio/play";
 import type { Sound } from "../content/catalog";
 import { contrasts, examples } from "../content/examples";
@@ -10,7 +11,7 @@ import { Listen } from "./Visuals";
 const noProgress = () => {};
 
 export function Listening({ sound: s }: { sound: Sound }) {
-  const { audio, playlist, rate, locked } = useAudio();
+  const { audio, playlist, key, rate, locked } = useAudio();
   const { mark } = useJourney();
   const [mode, setMode] = useState(0);
   const [index, setIndex] = useState(0);
@@ -45,7 +46,6 @@ export function Listening({ sound: s }: { sound: Sound }) {
           <div className="sample" key={word} inert={!visible(0, i)} aria-hidden={!visible(0, i)}>
             <h2 lang="en">{word} <span>/{ipa}/</span></h2>
             <p>{meaning}</p>
-            <Listen text={word} label="Nghe từ" heard={i === 0 ? undefined : noProgress} />
           </div>
         ))}
         {[s.sentence, extra.sentence].map((sentence, i) => (
@@ -64,25 +64,49 @@ export function Listening({ sound: s }: { sound: Sound }) {
           </div>
         ))}
       </div>
-      <div className="example-nav" style={{ visibility: counts[mode] > 1 ? "visible" : "hidden" }}>
-        <button aria-label="Ví dụ trước" disabled={!index} onClick={() => show(mode, index - 1)}>←</button>
-        <span>{index + 1} / {counts[mode]}</span>
-        <button aria-label="Ví dụ sau" disabled={index + 1 >= counts[mode]} onClick={() => show(mode, index + 1)}>→</button>
-      </div>
+      {mode === 0 ? (
+        <div className="word-choices" role="group" aria-label="Chọn từ để nghe">
+          {words.map(([word], i) => {
+            const id = "word-" + i;
+            const playing = key === id;
+            return (
+              <button className="audio" key={word} disabled={locked}
+                aria-label={(playing ? "Dừng " : "Nghe ") + word}
+                aria-current={index === i ? "true" : undefined}
+                onClick={() => {
+                  setIndex(i);
+                  audio.play(id, word, i === 0 ? () => mark("heard", s.word) : noProgress);
+                }}>
+                {playing ? <StopRounded /> : <VolumeUpRounded />}
+                <span lang="en">{word}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="example-nav" style={{ visibility: counts[mode] > 1 ? "visible" : "hidden" }}>
+          <button aria-label="Ví dụ trước" disabled={!index} onClick={() => show(mode, index - 1)}>←</button>
+          <span>{mode === 1 ? "Câu" : "Cặp từ"} {index + 1}</span>
+          <button aria-label="Ví dụ sau" disabled={index + 1 >= counts[mode]} onClick={() => show(mode, index + 1)}>→</button>
+        </div>
+      )}
       <div className="listen-tools">
-        <button className="primary" style={{ minWidth: 154 }} disabled={locked} onClick={() => {
+        <button className="primary" disabled={locked} onClick={() => {
           setMode(0);
           audio.sequence("examples", words.map(([text], i) => ({
             key: "example-" + i, text,
             heard: i === 0 ? () => mark("heard", s.word) : undefined,
           })), setIndex);
         }}>{playlist ? "Dừng" : "Nghe các ví dụ"}</button>
-        <select className="pace" value={rate} disabled={locked} aria-label="Tốc độ nghe"
-          onChange={e => audio.speed(Number(e.target.value))}>
-          <option value="0.75">0.75×</option>
-          <option value="1">1×</option>
-          <option value="1.25">1.25×</option>
-        </select>
+        <div className="speed-picker">
+          <select className="pace" value={rate} disabled={locked} aria-label="Tốc độ nghe"
+            onChange={e => audio.speed(Number(e.target.value))}>
+            <option value="0.75">Chậm</option>
+            <option value="1">Bình thường</option>
+            <option value="1.25">Nhanh</option>
+          </select>
+          <KeyboardArrowDown />
+        </div>
       </div>
     </section>
   );
