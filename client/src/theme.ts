@@ -426,3 +426,43 @@ export const publicLearningTheme = createTheme(theme, {
     },
   },
 });
+
+// Scoped to HomePage: learning and book routes retain their existing visual system.
+export const homepageTokens = {
+  displayFont: applicationFont,
+  paper: "#FFFFFF",
+  blush: "#FFF2F6",
+  primary: "#AD597F",
+  primaryHover: "#94476A",
+  textPrimary: "#173D3B",
+  textSecondary: "#526663",
+  border: "#E6DFE2",
+  iconSize: 24,
+  motion: "160ms ease",
+} as const;
+
+export const homepageTheme = createTheme(theme, {
+  shape: { borderRadius: 4 },
+  palette: {
+    primary: { main: homepageTokens.primary, dark: homepageTokens.primaryHover, light: homepageTokens.blush, contrastText: "#FFFFFF" },
+    background: { default: homepageTokens.paper, paper: homepageTokens.paper },
+    text: { primary: homepageTokens.textPrimary, secondary: homepageTokens.textSecondary },
+    divider: homepageTokens.border,
+  },
+  typography: {
+    body1: { fontSize: 15, lineHeight: 1.65, "@media (min-width:768px)": { fontSize: 16 } },
+    body2: { fontSize: 14, lineHeight: 1.65 },
+    h6: { fontSize: 20, lineHeight: 1.4, fontWeight: 700 },
+  },
+  components: {
+    MuiButtonBase: { styleOverrides: { root: {
+      "&:focus-visible": { outline: `3px solid ${homepageTokens.primary}`, outlineOffset: 3 },
+      "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+    } } },
+    MuiButton: { styleOverrides: {
+      root: { borderRadius: 8, fontWeight: 700 },
+      containedPrimary: { "&:hover": { backgroundColor: homepageTokens.primaryHover } },
+    } },
+    MuiCard: { styleOverrides: { root: { borderColor: homepageTokens.border } } },
+  },
+});

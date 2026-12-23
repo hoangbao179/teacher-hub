@@ -103,7 +103,14 @@ export const publicHomeContent = {
     { id: "tesol", label: "TESOL quốc tế 120h", detail: "Chứng chỉ giảng dạy" },
     { id: "learning-format", label: "Học 1–1 hoặc nhóm nhỏ", detail: "Nhịp học phù hợp" },
   ] satisfies PublicTrustItem[],
+  programsHeading: "Lớp học phù hợp với con",
+  videosHeading: "Luyện nghe qua video tham khảo",
+  videosDescription: "Video tham khảo để luyện nghe và ghi nhớ từ vựng qua ngữ cảnh.",
+  feedbackHeading: "Những thay đổi phụ huynh nhận thấy",
   teacherProfile: {
+    highlightsHeading: "Kinh nghiệm và chuyên môn",
+    experienceHeading: "Kinh nghiệm giảng dạy",
+    qualificationsHeading: "Bằng cấp và chứng chỉ",
     heading: "Đồng hành cùng học sinh",
     biography: "Cô Vy đồng hành cùng học sinh theo năng lực, tập trung xây nền tảng chắc, củng cố phần còn yếu và giúp các em tự tin hơn khi sử dụng tiếng Anh.",
     experience: [

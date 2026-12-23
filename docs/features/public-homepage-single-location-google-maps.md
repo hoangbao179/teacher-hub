@@ -35,7 +35,7 @@ Task này điều chỉnh cấu trúc hiển thị, không thay đổi domain Ad
 **Lớp tiếng Anh cô Vy**
 **101 Kiệt 245 Bùi Thị Xuân, Phường Thủy Xuân, TP. Huế**
 
-Badge: `Cơ sở duy nhất`.
+Nhãn: `Cơ sở duy nhất`.
 
 ### Dịch vụ bổ sung
 
@@ -79,8 +79,8 @@ Nhãn CTA phụ thuộc cấu hình build:
 
 Khi có Maps Embed key, section địa điểm gồm hai vùng:
 
-1. Card thông tin:
-   - badge `Cơ sở duy nhất`;
+1. Vùng thông tin mở, nền trắng:
+   - nhãn `Cơ sở duy nhất`;
    - tên lớp;
    - địa chỉ;
    - thông tin nhận dạy tại nhà học sinh;
@@ -90,7 +90,7 @@ Khi có Maps Embed key, section địa điểm gồm hai vùng:
    - iframe Maps Embed API;
    - không sử dụng ảnh chụp Google Maps không rõ quyền sử dụng.
 
-Khi không có key, chỉ hiển thị card thông tin căn giữa với một CTA
+Khi không có key, chỉ hiển thị vùng thông tin cùng trục nội dung section với một CTA
 `Xem vị trí và chỉ đường`; không render fallback map panel lặp địa chỉ.
 
 ### Mobile
@@ -115,9 +115,9 @@ Không dùng `1000+ học sinh`, `90% tiến bộ`, hoặc số lượng học s
 
 ## 7. Video
 
-Giữ đúng hai video hiện có trong `publicHome.ts`.
+Giữ toàn bộ danh sách video và mô tả nguồn hiện có trong `publicHome.ts`.
 
-- desktop: hai card cùng hàng;
+- desktop từ 1024px: ba mục cùng hàng, tablet từ 768px: hai mục;
 - mobile: horizontal scroll hoặc một card mỗi màn như source hiện tại;
 - lazy-load iframe;
 - thumbnail lỗi phải có fallback;

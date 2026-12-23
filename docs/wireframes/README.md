@@ -27,6 +27,14 @@ sau khi hoàn thiện hero/filter/thuật ngữ mobile; chỉ ảnh tài liệu 
 Business rule không đến từ text/số liệu trong wireframe được tạo. Khi xung đột,
 tuân theo priority trong `AGENTS.md` và `docs/README.md`; ảnh chỉ mô tả visual.
 
+## Homepage refresh — đề xuất tháng 12/2026
+
+Bộ [`homepage-refresh-2026-12/`](homepage-refresh-2026-12/README.md) gồm concept
+desktop/mobile, HTML responsive và prompt triển khai cho Codex. Đây là thiết kế
+đề xuất dùng ảnh/nội dung hiện có, chưa phải giao diện đã triển khai hoặc baseline
+browser đã kiểm chứng. Không dùng chữ sai/rút gọn trong ảnh để thay dữ liệu thật;
+đọc quyết định và giới hạn kiểm tra trong README của bộ tài liệu.
+
 ## V19A Homepage
 
 V19A dùng wireframe `20-homepage-single-location-google-maps-desktop.png` và
@@ -47,3 +55,4 @@ Feature planned dùng bộ wireframe 22–26:
 
 Ghi chú workflow và responsive nằm tại
 [`vocabulary-assignments.md`](vocabulary-assignments.md). Các ảnh này chỉ còn giá trị lịch sử.
+
