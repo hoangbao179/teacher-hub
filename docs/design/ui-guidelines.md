@@ -58,7 +58,8 @@ FORM khoảng 620 px, DETAIL khoảng 920 px, OPERATION khoảng 1080 px, CONTEN
 1160 px và WIDE tối đa 1360 px. Form nhập liệu giữ hẹp; màn vận hành nhiều bộ lọc
 hoặc thao tác dùng OPERATION; Calendar có thể dùng WIDE. Baseline desktop ưu tiên
 1366×768, sau đó 1920×1080 và 2560×1440.
-Homepage dùng section padding khoảng 32–40 px trên mobile và 48–56 px trên desktop.
+Homepage dùng section padding khoảng 40 px trên mobile và 64 px trên desktop;
+hero/trust gọn hơn. Trục nội dung tối đa 1152px, gutter mobile 16px mỗi bên.
 Homepage bắt đầu bằng section giới thiệu responsive, không có hero chuyển cảnh.
 
 ## Typography
@@ -68,11 +69,18 @@ Homepage bắt đầu bằng section giới thiệu responsive, không có hero 
 - Dùng `publicUiTokens` trong `client/src/theme.ts` cho nền giấy ngà, chữ xanh mực,
   tím mận và teal. Giữ màu hồng của lối vào Tự học ở header. Trong bài học,
   teal đánh dấu hành động chính. Không phủ texture lên ảnh cô Vy hoặc bìa sách.
-- Tiêu đề lớn trên website dùng serif hệ thống hỗ trợ tiếng Việt. Nội dung,
+- Tiêu đề lớn của Learning/Books dùng serif hệ thống hỗ trợ tiếng Việt. Nội dung,
   điều khiển và khu giáo viên giữ Be Vietnam Pro. Ký hiệu IPA dùng nhóm font
   riêng của bảng âm. Kiểm tra cả dấu kép trong “tiếng”, “tiến độ” khi đổi font.
-- Trang chủ ưu tiên ảnh thật trong khung cửa vòm, hai liên kết dạng mục lục
-  và danh sách phương pháp đánh số. Tủ sách dành diện tích cho bìa, tách các
+- Trang chủ dùng `homepageTheme`/`homepageTokens` riêng: Be Vietnam Pro cả tiêu đề
+  và brand, nền trắng `#FFFFFF`, hero/trust/chương trình/phản hồi hồng `#FFF2F6`
+  phủ toàn chiều ngang. Chữ `#173D3B`/`#526663`, accent/nút `#AD597F`, hover
+  `#94476A`, viền `#E6DFE2`. Không đổi token/theme dùng chung của Learning/Books.
+  Ảnh lớp học khung 4:3 bo 10px mobile/12px desktop, không tint. Hai link học liệu
+  nằm trong hero, CTA cuộn liên hệ; hồ sơ có hai disclosure. Chương trình/phương
+  pháp ba cột mở trên desktop, một cột mobile. Contact trắng, căn giữa; hai nút
+  Zalo/Facebook cùng hàng cả mobile. H1 38px mobile, 48–56px desktop; H2 29/36px.
+- Tủ sách dành diện tích cho bìa, tách các
   nhóm bằng khoảng trắng. Không thêm trang trí vào vùng xem sách.
 - Cú Tím dùng SVG trong `features/ipa/components/Visuals.tsx`, khung 240 × 210,
   thân gần tròn màu mận, bụng kem, tai nghe xanh xám và mỏ cam đất. Giữ mắt

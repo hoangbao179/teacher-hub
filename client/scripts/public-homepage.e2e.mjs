@@ -1,4 +1,4 @@
-/* global process, fetch, setTimeout, console, URL, document, window, Image */
+/* global process, fetch, setTimeout, console, URL, document, window, Image, getComputedStyle */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -12,7 +12,7 @@ const clientRoot = path.join(root, "client");
 const port = 5178;
 const origin = `http://127.0.0.1:${port}`;
 const screenshotDir = artifactPolicy.runDir;
-const screenshotWidths = new Set([390, 1440]);
+const screenshotWidths = new Set([360, 390, 768, 1440]);
 const expectedTitle = "Lớp tiếng Anh cô Vy tại Huế | Tiếng Anh lớp 1–9";
 const expectedDescription = "Lớp tiếng Anh cô Vy tại Huế dành cho học sinh lớp 1–9, từ tiểu học đến THCS. Có lớp 1–1, lớp nhóm, luyện thi và nhận dạy tại nhà học sinh.";
 const expectedAddress = "101 Kiệt 245 Bùi Thị Xuân, Phường Thủy Xuân, TP. Huế";
@@ -42,6 +42,8 @@ const expectedTestimonials = [
   },
 ];
 let child;
+let mapsChild;
+let noMapsChild;
 let browser;
 
 if (artifactPolicy.mode === "review") artifactPolicy.ensure();
@@ -127,6 +129,8 @@ try {
   installPlaywrightArtifactPolicy(browser, artifactPolicy);
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
   const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
   await page.route("https://i.ytimg.com/**", (route) => route.fulfill({
     status: 200,
     contentType: "image/svg+xml",
@@ -137,11 +141,11 @@ try {
   await page.getByRole("heading", { level: 1, name: "Cô Vy dạy tiếng Anh tại Huế", exact: true }).waitFor();
   assert(await page.locator("h1").count() === 1, "Homepage must contain exactly one H1 after client render");
   for (const heading of [
-    "Đồng hành cùng học sinh",
-    "Ba nhóm chương trình",
+    "Cô Uyên Vy",
+    "Lớp học phù hợp với con",
     "Rõ ràng, vừa sức, đúng mục tiêu",
     "Học trực tiếp tại Huế",
-    "Xem thử cách tiếp cận bài học",
+    "Luyện nghe qua video tham khảo",
     "Trao đổi về lớp học",
   ]) await page.getByRole("heading", { level: 2, name: heading, exact: true }).waitFor();
   const textWrapStyles = await page.evaluate(() => ({
@@ -216,7 +220,7 @@ try {
       const style = window.getComputedStyle(element);
       return { background: style.backgroundColor, text: style.color };
     });
-    assert(colors.background === "rgb(173, 89, 127)", `IPA background changes in ${state}`);
+    assert(colors.background === (state === "hover" || state === "active" ? "rgb(148, 71, 106)" : "rgb(173, 89, 127)"), `Unexpected learning button background in ${state}: ${colors.background}`);
     assert(colors.text === "rgb(255, 255, 255)", `IPA text changes in ${state}`);
   };
   await assertIPAColors("default");
@@ -230,6 +234,7 @@ try {
   await page.getByTestId("header-contact").focus();
   await page.keyboard.press("Tab");
   assert(await ipaButton.evaluate((element) => element.matches(":focus-visible")), "IPA keyboard focus is missing");
+  await page.waitForTimeout(250);
   await assertIPAColors("keyboard focus");
   const focusOutline = await ipaButton.evaluate((element) => window.getComputedStyle(element).outlineWidth);
   assert(Number.parseFloat(focusOutline) >= 3, "IPA keyboard focus outline must remain visible");
@@ -266,7 +271,30 @@ try {
   assert(await page.getByRole("heading", { level: 2, name: "Video học tiếng Anh tham khảo", exact: true }).count() === 0, "Old video heading remains");
 
   const hero = page.locator("section").filter({ has: page.locator("#hero-heading") }).first();
-  assert(await hero.getByRole("link").count() === 2, "Hero must contain exactly two feature links");
+  assert(await hero.getByRole("link").count() === 3, "Hero must contain two feature links and one contact anchor");
+  const heroContact = hero.getByRole("link", { name: "Trao đổi về lớp học", exact: true });
+  assert(await heroContact.getAttribute("href") === "#contact", "Hero contact CTA must remain an anchor");
+  await heroContact.click();
+  await page.waitForFunction(() => window.location.hash === "#contact");
+  await page.waitForTimeout(700);
+  const heroContactTop = await page.locator("#contact").evaluate(el => el.getBoundingClientRect().top);
+  assert(heroContactTop >= 68 && heroContactTop < 844, "Hero contact CTA is obscured by the header");
+  const disclosures = page.locator("#about details");
+  assert(await disclosures.count() === 2, "Teacher profile needs two disclosures");
+  const expectedCredentials = [
+    ["5 năm đồng hành và hỗ trợ học sinh", "Từng giảng dạy tại Kindle, Amigo và Let’s Shine", "Hiện là giáo viên tại DTP Education Solutions", "Thực tập tại Trường Tiểu học Phú Hòa, đạt 9.8/10 và đảm nhiệm vai trò Leader"],
+    ["Xếp loại giỏi chuyên ngành tiếng Anh sư phạm bậc tiểu học", "Cử nhân ngành Ngôn ngữ Anh", "VSTEP 8.5/10, trình độ C1", "Chứng chỉ nghiệp vụ sư phạm", "Chứng chỉ quốc tế TESOL 120h"],
+  ];
+  for (let i = 0; i < 2; i++) {
+    const details = disclosures.nth(i);
+    assert(!await details.evaluate(el => el.open), "Credentials should start collapsed");
+    await details.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    assert(await details.evaluate(el => el.open), "Keyboard must open credentials");
+    assert(JSON.stringify(await details.locator("li").allTextContents()) === JSON.stringify(expectedCredentials[i]), "Teacher credentials lost source content");
+    await details.locator("summary").click();
+    assert(!await details.evaluate(el => el.open), "Click must close credentials");
+  }
   assert(await hero.locator('a[href="/hoc"]').count() === 1, "Hero learning link is missing or duplicated");
   assert(await hero.locator('a[href="/sach"]').count() === 1, "Hero books link is missing or duplicated");
   assert(await hero.locator('a[href="/kiem-tra-trinh-do"]').count() === 0, "Forbidden placement-test CTA exists");
@@ -446,6 +474,37 @@ try {
     await page.setViewportSize(viewport);
     await page.goto(origin, { waitUntil: "networkidle" });
     await page.getByRole("heading", { level: 1 }).waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const refreshedStyles = await page.evaluate(() => {
+      const style = selector => getComputedStyle(document.querySelector(selector));
+      const bounds = selector => document.querySelector(selector).getBoundingClientRect();
+      const photo = bounds('[data-testid="homepage-hero-photo"] img');
+      const sectionBackground = id => {
+        let el = document.querySelector(id);
+        while (el && getComputedStyle(el).backgroundColor === "rgba(0, 0, 0, 0)") el = el.parentElement;
+        return { color: getComputedStyle(el).backgroundColor, width: el.getBoundingClientRect().width };
+      };
+      return {
+        pink: ["#hero", "#trust", "#programs", "#feedback"].map(sectionBackground),
+        white: ["header", "#about", "#method", "#locations", "#videos", "#contact", "footer"].map(sectionBackground),
+        font: style("h1").fontFamily,
+        brandFont: style('[data-testid="header-brand"]').fontFamily,
+        headingSize: parseFloat(style("h1").fontSize),
+        photoRatio: photo.width / photo.height,
+        photoRadius: style('[data-testid="homepage-hero-photo"] img').borderRadius,
+        borders: [...document.querySelectorAll("#feedback figure")].map(el => getComputedStyle(el).borderColor),
+        contactColor: style("#contact").backgroundColor,
+        contactWidth: bounds("#contact").width,
+        width: document.documentElement.clientWidth,
+      };
+    });
+    assert(refreshedStyles.pink.every(section => section.color === "rgb(255, 242, 246)" && section.width === viewport.width), `Pink sections must share a full-width background at ${viewport.width}px`);
+    assert(refreshedStyles.white.every(section => section.color === "rgb(255, 255, 255)"), `White sections drifted at ${viewport.width}px`);
+    assert(refreshedStyles.font.includes("Be Vietnam Pro") && refreshedStyles.brandFont.includes("Be Vietnam Pro"), "Homepage headings/brand must use Be Vietnam Pro");
+    assert(Math.abs(refreshedStyles.photoRatio - 4 / 3) < 0.01, "Hero image must retain 4:3 geometry");
+    assert(refreshedStyles.photoRadius === (viewport.width < 768 ? "10px" : "12px"), "Hero image radius differs from the reference");
+    assert(refreshedStyles.borders.every(border => border === "rgb(230, 223, 226)"), "Feedback cards need one shared border color");
+    assert(refreshedStyles.contactColor === "rgb(255, 255, 255)" && refreshedStyles.contactWidth === refreshedStyles.width, "Contact must be a full-width white section");
     const metrics = await page.evaluate(() => {
       const header = document.querySelector("header");
       const logo = document.querySelector('[data-testid="header-logo"]');
@@ -486,7 +545,7 @@ try {
       };
     });
     assert(metrics.overflow <= 1, `Homepage horizontal overflow at ${viewport.width}px: ${metrics.overflow}px`);
-    assert(metrics.headerHeight <= (viewport.width <= 430 ? 60 : 64), `Header is too tall at ${viewport.width}px: ${metrics.headerHeight}px`);
+    assert(metrics.headerHeight <= (viewport.width <= 430 ? 60 : 69), `Header is too tall at ${viewport.width}px: ${metrics.headerHeight}px`);
     assert(metrics.headerOverflow <= 1, `Header wraps or overflows at ${viewport.width}px`);
     assert(Math.max(...metrics.itemCenters) - Math.min(...metrics.itemCenters) <= 2, `Header items are not on one line at ${viewport.width}px`);
     assert(metrics.brandOccurrences === 1, `Header repeats the brand name at ${viewport.width}px`);
@@ -539,6 +598,7 @@ try {
         trustCards: trustCards.map((card) => ({ top: card.top, left: card.left, width: card.width, right: card.right })),
         locationCard: locationCard && { top: locationCard.top, left: locationCard.left, right: locationCard.right, bottom: locationCard.bottom, width: locationCard.width },
         locationLayout: locationLayout && { left: locationLayout.left, right: locationLayout.right, width: locationLayout.width },
+        locationSectionWidth: locationSection?.width,
         locationCenterOffset: locationLayout && locationSection ? Math.abs((locationLayout.left + locationLayout.right) / 2 - (locationSection.left + locationSection.right) / 2) : Number.POSITIVE_INFINITY,
         mapPanel: mapPanel && { top: mapPanel.top, left: mapPanel.left, right: mapPanel.right, bottom: mapPanel.bottom, width: mapPanel.width },
         addressFits: address ? address.scrollWidth <= address.clientWidth && address.scrollHeight <= address.clientHeight : false,
@@ -567,7 +627,7 @@ try {
       assert(homepageLayout.videoOverflow > 0, `Mobile video list must remain horizontally scrollable at ${viewport.width}px`);
     } else {
       if (!embedMode) {
-        assert(homepageLayout.locationLayout.width <= 961, `Desktop no-key location is wider than 960px at ${viewport.width}px: ${homepageLayout.locationLayout.width}px`);
+        assert(Math.abs(homepageLayout.locationLayout.width - homepageLayout.locationSectionWidth) <= 1, `No-key location must follow the content axis at ${viewport.width}px`);
         if (viewport.width === 1440) assert(homepageLayout.locationLayout.width >= 800, `Desktop no-key location is too narrow at ${viewport.width}px: ${homepageLayout.locationLayout.width}px`);
         assert(homepageLayout.locationCenterOffset <= 1, `Desktop no-key location card is not centered at ${viewport.width}px`);
       } else {
@@ -591,7 +651,7 @@ try {
       const contents = [...document.querySelectorAll('[data-testid="testimonial-list"] .MuiCardContent-root')];
       const quotes = [...document.querySelectorAll('[data-testid="testimonial-list"] blockquote')];
       const dots = document.querySelector('[data-testid="testimonial-dots"]');
-      const contact = document.querySelector('[data-testid="contact-section"] > div');
+      const contact = document.querySelector('[data-testid="contact-section"] > div > div');
       const actions = [...document.querySelectorAll('[data-testid="contact-actions"] a')];
       const heading = document.querySelector("#feedback h2");
       const listRect = list?.getBoundingClientRect();
@@ -676,6 +736,64 @@ try {
     }
   }
 
+  // Route transitions must shed the Homepage theme, including after navigating back.
+  for (const route of ["/hoc", "/hoc/alphabet", "/hoc/ipa", "/sach"]) {
+    await page.goto(`${origin}${route}`, { waitUntil: "networkidle" });
+    await page.locator("h1").waitFor();
+    const routeStyles = await page.evaluate(() => ({
+      primary: getComputedStyle(document.querySelector('[data-testid="header-learning"]')).backgroundColor,
+      brandFont: getComputedStyle(document.querySelector('[data-testid="header-brand"]')).fontFamily,
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      meaningful: document.querySelector("main")?.textContent.length > 20,
+      overlay: !!document.querySelector("vite-error-overlay"),
+    }));
+    assert(routeStyles.primary === "rgb(8, 122, 114)", `Homepage rose leaked into ${route}`);
+    assert(routeStyles.brandFont.includes("Times New Roman"), `Homepage brand font leaked into ${route}`);
+    assert(!routeStyles.overflow && routeStyles.meaningful && !routeStyles.overlay, `Public route smoke failed: ${route}`);
+  }
+  // Isolate build-time Maps configuration without editing .env or using a real key.
+  mapsChild = spawn(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "--host", "127.0.0.1", "--port", "5179", "--strictPort"], {
+    cwd: clientRoot,
+    env: { ...process.env, VITE_GOOGLE_MAPS_EMBED_API_KEY: "homepage-e2e-not-a-real-key" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  mapsChild.stderr.on("data", chunk => process.stderr.write(chunk));
+  await waitUrl("http://127.0.0.1:5179");
+  await page.route("https://www.google.com/maps/embed/**", route => route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Maps fixture</title>" }));
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("http://127.0.0.1:5179", { waitUntil: "networkidle" });
+    const panel = page.getByTestId("homepage-map-panel");
+    await panel.waitFor();
+    const map = panel.locator("iframe");
+    assert((await map.getAttribute("src")).includes("q=16.4484035%2C107.5651237"), "Maps embed coordinates changed");
+    assert(await page.getByTestId("google-maps-directions-link").getAttribute("href") === googleMapsDirectionsUrl, "Configured Maps directions link changed");
+    const geometry = await page.getByTestId("homepage-location-layout").evaluate(el => {
+      const [info, map] = [...el.children].map(child => child.getBoundingClientRect());
+      return { stacked: map.top >= info.bottom, sideBySide: map.left >= info.right, fits: el.scrollWidth <= el.clientWidth };
+    });
+    assert(geometry.fits && (width < 768 ? geometry.stacked : geometry.sideBySide), "Configured map layout must fit both viewports");
+    // Cross-origin provider failures are opaque; exercise the existing iframe error handler.
+    await map.dispatchEvent("error", { bubbles: false });
+    await panel.waitFor({ state: "detached" });
+    assert(await page.getByTestId("google-maps-place-link").getAttribute("href") === googleMapsPlaceUrl, "Map errors must restore the place link");
+    assert(await page.locator('iframe[src*="google.com/maps"]').count() === 0, "Map errors must remove the map panel");
+  }
+  noMapsChild = spawn(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "--host", "127.0.0.1", "--port", "5180", "--strictPort"], {
+    cwd: clientRoot,
+    env: { ...process.env, VITE_GOOGLE_MAPS_EMBED_API_KEY: " " },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  noMapsChild.stderr.on("data", chunk => process.stderr.write(chunk));
+  await waitUrl("http://127.0.0.1:5180");
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("http://127.0.0.1:5180", { waitUntil: "networkidle" });
+    await page.getByTestId("google-maps-place-link").waitFor();
+    assert(await page.getByTestId("homepage-map-panel").count() === 0, "No-key mode must not render a map placeholder");
+    assert(await page.getByTestId("google-maps-place-link").getAttribute("href") === googleMapsPlaceUrl, "No-key mode must retain the canonical Maps link");
+  }
+  assert(pageErrors.length === 0, `Browser runtime errors: ${pageErrors.join("; ")}`);
   await context.close();
   if (artifactPolicy.mode === "review") console.log(`Homepage screenshots saved to ${screenshotDir}`);
   console.log("Public Homepage local SEO E2E passed");
@@ -684,5 +802,7 @@ try {
   await finalizePlaywrightArtifacts(browser, artifactPolicy, artifactRunPassed);
   if (browser) await browser.close();
   if (child) child.kill();
+  if (mapsChild) mapsChild.kill();
+  if (noMapsChild) noMapsChild.kill();
   await new Promise((resolve) => setTimeout(resolve, 300));
 }
