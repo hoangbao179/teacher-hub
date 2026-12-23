@@ -106,10 +106,21 @@ const sectionSx = { py: { xs: 5, md: 8 }, scrollMarginTop: 84 } as const;
 const threeColumnSx = { display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(3, minmax(0, 1fr))" }, gap: { xs: 3.5, md: 4 }, mt: 4 } as const;
 const disclosureSx = {
   borderTop: "1px solid", borderColor: studio.border, mt: 2,
+  interpolateSize: "allow-keywords",
+  "&::details-content": {
+    blockSize: 0,
+    overflow: "hidden",
+    transition: "block-size 240ms ease, content-visibility 240ms allow-discrete",
+  },
+  "&[open]::details-content": { blockSize: "auto" },
   "& summary": { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.5, minHeight: 48, cursor: "pointer", listStyle: "none", fontWeight: 700, fontSize: 14 },
+  "& summary svg": { transition: "transform 240ms ease" },
   "& summary::-webkit-details-marker": { display: "none" },
   "& summary:focus-visible": { outline: `3px solid ${studio.primary}`, outlineOffset: 3 },
   "&[open] summary svg": { transform: "rotate(180deg)" },
+  "@media (prefers-reduced-motion: reduce)": {
+    "&::details-content, & summary svg": { transition: "none" },
+  },
 } as const;
 const actionButtonSx = {
   minHeight: 48,
@@ -252,7 +263,7 @@ export function HomePage() {
         </Box>
 
         <Container maxWidth="lg">
-          <Box component="section" id="about" aria-labelledby="about-heading" sx={sectionSx}>
+          <Box component="section" id="about" aria-labelledby="about-heading" sx={{ ...sectionSx, overflowAnchor: "none" }}>
             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" }, gap: { xs: 3.5, md: 8 } }}>
               <Box>
                 <Typography id="about-heading" component="h2" variant="h4">Cô {content.teacherName}</Typography>
