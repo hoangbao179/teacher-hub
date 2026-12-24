@@ -120,7 +120,7 @@ function Program() {
   return (
     <Box component="main" sx={{ maxWidth: path === base ? 1320 : 740, mx: "auto", width: "100%", px: { xs: 1.5, sm: 3 }, pb: 3,
       textAlign: "center", "& .mascot": { width: 56 }, "& button, & a": { minHeight: 44, textTransform: "none" },
-      "& h1": { fontFamily: studio.displayFont, fontSize: { xs: 22, sm: 32 }, my: 0 }, "& .notice": { color: "error.main" } }}>
+      "& h1": { fontFamily: studio.displayFont, fontWeight: 700, fontSize: { xs: 18, sm: 32 }, my: 0 }, "& .notice": { color: "error.main" } }}>
       <Stack component="nav" direction="row" sx={{ justifyContent: "space-between", alignItems: "center", py: 1 }}>
         <Button component={Link} to={path === base ? "/hoc" : base}>← {path === base ? "Góc tự học" : "Bảng chữ cái"}</Button>
         {letter && <strong>{letter.index + 1} / 26</strong>}
@@ -132,27 +132,32 @@ function Program() {
       {path === base ? (
         <>
           <Stack direction="row" sx={{ justifyContent: "center", alignItems: "center", flexWrap: "wrap", gap: 0.5,
-            position: "sticky", top: { xs: 57, sm: 61 }, zIndex: 2, bgcolor: "background.default", py: 0.5 }}>
+            position: "sticky", top: { xs: 57, sm: 69 }, zIndex: 2, bgcolor: "background.default", py: 0.5 }}>
             <Button variant="contained" startIcon={all ? <Stop /> : <VolumeUp />}
               onClick={() => audio.sequence("alphabet", letters.map(nameTrack))}>
               {all ? "Dừng · " + (index + 1) + "/26" : "Nghe toàn bộ A–Z"}
             </Button>
             <Box sx={{ display: { sm: "none" }, fontSize: 14 }}>Đã học {progress.done.length}/26 chữ</Box>
-            <Button component={Link} to={base + "/" + (last ?? "a")}>{last ? "Học tiếp · " + last.toUpperCase() : "Bắt đầu từ A"}</Button>
-            <Button component={Link} to={base + "/games"}>Chơi cùng chữ</Button>
+            <Button variant="outlined" component={Link} to={base + "/" + (last ?? "a")}>{last ? "Học tiếp · " + last.toUpperCase() : "Bắt đầu từ A"}</Button>
+            <Button variant="outlined" component={Link} to={base + "/games"}>Chơi cùng chữ</Button>
           </Stack>
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "repeat(4, 1fr)", sm: "repeat(7, 1fr)", lg: "repeat(13, 1fr)" }, gap: 1, mt: 1 }}>
+          <Box sx={{ display: "grid", gap: 1, mt: 1,
+            gridTemplateColumns: "repeat(4, 1fr)",
+            "@media (min-width: 600px)": { gridTemplateColumns: "repeat(6, 1fr)" },
+            "@media (min-width: 740px)": { gridTemplateColumns: "repeat(7, 1fr)" },
+            "@media (min-width: 1050px)": { gridTemplateColumns: "repeat(9, 1fr)" },
+          }}>
             {letters.map(l => {
               const complete = progress.done.includes(l.lower);
               return <Box key={l.lower} id={"tile-" + l.lower} sx={{ minWidth: 0, scrollMarginTop: 170,
-                outline: current === l.lower ? "3px solid #087a72" : undefined,
-                bgcolor: current === l.lower ? "#fff1cc" : complete ? "#e4f3e9" : "#fff", borderBottom: "2px solid", borderColor: "divider", borderRadius: 2 }}>
+                outline: current === l.lower ? `2px solid ${studio.primary}` : undefined,
+                bgcolor: current === l.lower ? studio.blush : studio.paper, border: 1, borderColor: current === l.lower ? studio.primary : "divider", borderRadius: studio.radius }}>
                 <Button fullWidth component={Link} to={base + "/" + l.lower} aria-label={"Học chữ " + l.upper + (complete ? ", đã học" : "")}
-                  sx={{ display: "flex", flexDirection: "column", gap: 0.25, minWidth: 0, px: 0, color: "text.primary", fontSize: 22, lineHeight: 1.4 }}>
+                  sx={{ display: "flex", flexDirection: "column", gap: 0.25, minWidth: 0, px: 0, color: "text.primary", fontFamily: "Arial, sans-serif", fontSize: { xs: 24, sm: 28 }, lineHeight: 1.15 }}>
                   <img src={l.image} alt="" loading="lazy" width="48" height="48" />
                   {l.upper} {l.lower}
-                  <Box component="span" lang="en" sx={{ fontSize: 13, color: "text.secondary" }}>{l.word}</Box>
-                  {complete && <Box component="span" sx={{ position: "absolute", right: 2, top: 0, color: "primary.dark", fontSize: 16 }}>✓</Box>}
+                  <Box component="span" lang="en" sx={{ fontFamily: studio.displayFont, fontSize: { xs: 12, sm: 14 }, lineHeight: 1.5, color: "text.secondary" }}>{l.word}</Box>
+                  {complete && <Box component="span" sx={{ position: "absolute", right: 2, top: 0, color: "success.main", fontSize: 16 }}>✓</Box>}
                 </Button>
                 <Listen letter={l} compact />
               </Box>;
@@ -163,7 +168,7 @@ function Program() {
         <><Typography component="h1">Chơi cùng chữ</Typography><Exercises /></>
       ) : letter ? (
         <div key={letter.lower}>
-          <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", alignItems: "center", bgcolor: "#fbf2df", borderRadius: 4, py: 1 }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", alignItems: "center", bgcolor: studio.blush, borderRadius: 4, py: 1 }}>
             <div>
               <Box component="h1" sx={{ "&&": { fontFamily: "Arial, sans-serif", fontSize: "clamp(54px, 12vw, 96px)", lineHeight: 1.1, my: 0 } }}>{letter.upper} {letter.lower}</Box>
               <Typography sx={{ font: "22px Arial" }}>/{letter.name}/</Typography>
@@ -194,8 +199,10 @@ function Program() {
           </Stack>
         </div>
       ) : <Typography component="h1">Không tìm thấy chữ cái</Typography>}
-      <Button component="a" href="/alphabet/names/credits.txt" target="_blank" rel="noreferrer" sx={{ mt: 2, fontSize: 12 }}>Tên chữ · Wikimedia Commons</Button>
-      <Button component="a" href="/ipa/art/LICENSE.txt" target="_blank" rel="noreferrer" sx={{ mt: 2, fontSize: 12 }}>Hình · Microsoft Fluent Emoji</Button>
+      <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 1, mt: 2, "& a": { display: "inline-flex", alignItems: "center", color: "text.secondary", fontSize: 12 } }}>
+        <a href="/alphabet/names/credits.txt" target="_blank" rel="noreferrer">Tên chữ · Wikimedia Commons</a>
+        <a href="/ipa/art/LICENSE.txt" target="_blank" rel="noreferrer">Hình · Microsoft Fluent Emoji</a>
+      </Box>
     </Box>
   );
 }

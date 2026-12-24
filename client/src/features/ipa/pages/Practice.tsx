@@ -242,9 +242,9 @@ function Session({
             className="ring"
             style={{
               background:
-                "conic-gradient(#7351ca " +
+                "conic-gradient(var(--studio-primary) " +
                 (summary.focus ?? 0) +
-                "%, #eee9fa 0)",
+                "%, var(--studio-blush) 0)",
             }}
           >
             <b>{summary.focus ?? "?"}</b>

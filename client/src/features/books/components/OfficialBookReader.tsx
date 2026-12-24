@@ -174,7 +174,7 @@ export function OfficialBookReader({ book, manifest }: { book: PublicBook; manif
       onTouchStartCapture={(event) => {
         if ((event.target as Element).closest(".stf__block")) armPageTurnSound();
       }}
-      sx={{ border: "1px solid #d5e1e6", borderRadius: { xs: 1.5, md: 2 }, bgcolor: "#eef4f6", overflow: "clip" }}
+      sx={{ border: 1, borderColor: "divider", borderRadius: { xs: 1.5, md: 2 }, bgcolor: "primary.light", overflow: "clip" }}
     >
       <BookReaderToolbar
         pageCount={manifest.pages.length}
@@ -199,7 +199,7 @@ export function OfficialBookReader({ book, manifest }: { book: PublicBook; manif
       <Box
         ref={scrollRef}
         data-testid="official-page-scroll"
-        sx={{ position: "relative", width: "100%", maxHeight: zoom > MIN_ZOOM ? { xs: "72dvh", md: "78dvh" } : "none", overflowX: zoom > MIN_ZOOM ? "auto" : "hidden", overflowY: zoom > MIN_ZOOM ? "auto" : "visible", overscrollBehavior: "contain", bgcolor: "#dfe8eb" }}
+        sx={{ position: "relative", width: "100%", maxHeight: zoom > MIN_ZOOM ? { xs: "72dvh", md: "78dvh" } : "none", overflowX: zoom > MIN_ZOOM ? "auto" : "hidden", overflowY: zoom > MIN_ZOOM ? "auto" : "visible", overscrollBehavior: "contain", bgcolor: "divider" }}
       >
         {!engineFailed && (
           <Box sx={zoom > MIN_ZOOM ? { position: "absolute", inset: 0, visibility: "hidden", pointerEvents: "none" } : undefined}>

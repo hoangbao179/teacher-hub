@@ -747,8 +747,8 @@ try {
       meaningful: document.querySelector("main")?.textContent.length > 20,
       overlay: !!document.querySelector("vite-error-overlay"),
     }));
-    assert(routeStyles.primary === "rgb(8, 122, 114)", `Homepage rose leaked into ${route}`);
-    assert(routeStyles.brandFont.includes("Times New Roman"), `Homepage brand font leaked into ${route}`);
+    assert(routeStyles.primary === "rgb(173, 89, 127)", `Missing shared rose on ${route}`);
+    assert(routeStyles.brandFont.includes("Be Vietnam Pro"), `Missing shared brand font on ${route}`);
     assert(!routeStyles.overflow && routeStyles.meaningful && !routeStyles.overlay, `Public route smoke failed: ${route}`);
   }
   // Isolate build-time Maps configuration without editing .env or using a real key.

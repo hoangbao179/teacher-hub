@@ -49,11 +49,11 @@ try {
     return played;
   }
   await page.locator("#tile-a").waitFor();
-  for (const width of [1440, 768, 390, 360]) {
+  for (const [width, columns] of [[1440, 9], [768, 7], [600, 6], [390, 4], [360, 4]]) {
     await page.setViewportSize({ width, height: 820 });
     const tiles = await page.locator('[id^="tile-"]').evaluateAll(nodes => nodes.map(el => el.offsetTop));
     assert.equal(tiles.length, 26);
-    assert.equal(tiles.filter(y => y === tiles[0]).length, width === 1440 ? 13 : width === 768 ? 7 : 4);
+    assert.equal(tiles.filter(y => y === tiles[0]).length, columns);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
   await button("Nghe toàn bộ A–Z").click();

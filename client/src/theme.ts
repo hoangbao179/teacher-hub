@@ -67,26 +67,31 @@ export const uiTokens = {
   },
 } as const;
 
+export const homepageTokens = {
+  displayFont: applicationFont,
+  paper: "#FFFFFF",
+  blush: "#FFF2F6",
+  primary: "#AD597F",
+  primaryHover: "#94476A",
+  textPrimary: "#173D3B",
+  textSecondary: "#526663",
+  border: "#E6DFE2",
+  iconSize: 24,
+  motion: "160ms ease",
+} as const;
+
 export const publicUiTokens = {
-  displayFont: '"Times New Roman", "Liberation Serif", serif',
+  ...homepageTokens,
   plum: "#70536F",
-  rose: "#AD597F",
-  paper: "#FAF8F2",
+  rose: homepageTokens.primary,
+  accent: homepageTokens.primary,
+  primarySurface: homepageTokens.blush,
+  background: "#FFFAFC",
+  surface: homepageTokens.paper,
   radius: "14px",
   readingWidth: 1080,
   actionHeight: 48,
-  iconSize: 24,
-  motion: "160ms ease",
-  shadow: "0 8px 24px rgba(31, 54, 51, .06)",
-  primary: "#0F766E",
-  primaryHover: "#0B625C",
-  accent: "#14B8A6",
-  primarySurface: "#DDF7F1",
-  background: "#FCFBF7",
-  surface: "#FFFFFF",
-  textPrimary: "#173D3B",
-  textSecondary: "#506361",
-  border: "#D8E1DB",
+  shadow: "0 8px 24px rgba(104, 45, 72, .06)",
   sky: "#EAF5FF",
   mint: "#EAF8F3",
   yellow: "#FFF6D9",
@@ -400,47 +405,6 @@ export const adminTheme = createTheme(theme, {
   },
 });
 
-export const publicLearningTheme = createTheme(theme, {
-  palette: {
-    primary: { main: publicUiTokens.primary, dark: publicUiTokens.primaryHover, light: publicUiTokens.primarySurface, contrastText: "#ffffff" },
-    background: { default: publicUiTokens.background, paper: publicUiTokens.surface },
-    divider: publicUiTokens.border,
-    text: { primary: publicUiTokens.textPrimary, secondary: publicUiTokens.textSecondary },
-  },
-  components: {
-    MuiButtonBase: {
-      styleOverrides: {
-        root: {
-          "&:focus-visible": { outline: `3px solid ${publicUiTokens.accent}`, outlineOffset: 2 },
-          "@media (prefers-reduced-motion: reduce)": { transition: "none" },
-        },
-      },
-    },
-    MuiButton: {
-      styleOverrides: {
-        containedPrimary: { "&:hover": { backgroundColor: publicUiTokens.primaryHover } },
-      },
-    },
-    MuiLinearProgress: {
-      styleOverrides: { root: { backgroundColor: publicUiTokens.primarySurface }, bar: { backgroundColor: publicUiTokens.primary } },
-    },
-  },
-});
-
-// Scoped to HomePage: learning and book routes retain their existing visual system.
-export const homepageTokens = {
-  displayFont: applicationFont,
-  paper: "#FFFFFF",
-  blush: "#FFF2F6",
-  primary: "#AD597F",
-  primaryHover: "#94476A",
-  textPrimary: "#173D3B",
-  textSecondary: "#526663",
-  border: "#E6DFE2",
-  iconSize: 24,
-  motion: "160ms ease",
-} as const;
-
 export const homepageTheme = createTheme(theme, {
   shape: { borderRadius: 4 },
   palette: {
@@ -463,6 +427,19 @@ export const homepageTheme = createTheme(theme, {
       root: { borderRadius: 8, fontWeight: 700 },
       containedPrimary: { "&:hover": { backgroundColor: homepageTokens.primaryHover } },
     } },
+    MuiMenuItem: { styleOverrides: { root: {
+      "&:hover, &.Mui-selected": { backgroundColor: homepageTokens.blush, color: homepageTokens.primaryHover },
+      "&.Mui-selected:hover": { backgroundColor: homepageTokens.primaryHover, color: homepageTokens.paper },
+    } } },
     MuiCard: { styleOverrides: { root: { borderColor: homepageTokens.border } } },
+  },
+});
+
+export const publicLearningTheme = createTheme(homepageTheme, {
+  palette: { background: { default: publicUiTokens.background } },
+  components: {
+    MuiLinearProgress: {
+      styleOverrides: { root: { backgroundColor: publicUiTokens.blush }, bar: { backgroundColor: publicUiTokens.primary } },
+    },
   },
 });

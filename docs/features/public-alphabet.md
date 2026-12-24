@@ -5,7 +5,7 @@ tại `/hoc/ipa`. Mỗi chương trình có liên kết học tiếp riêng. Kh�
 
 - Bảng A–Z cho phép chọn tự do, xem chữ hoa và thường, nghe tên chữ và xem dấu hoàn thành.
 - “Nghe toàn bộ A–Z” phát lần lượt 26 tên chữ, tô sáng và cuộn tới chữ đang nghe. “Nghe và nhắc lại” trong bài phát tên chữ rồi từ mẫu. Sau mỗi âm thanh, chờ 700 ms trước mục tiếp theo. Nút Dừng, nghe riêng, chuyển trang hoặc lỗi phát sẽ hủy lượt đang chạy. Nghe không tự đánh dấu hoàn thành.
-- Bảng có 4, 7 hoặc 13 cột theo chiều rộng. Mỗi hình có từ mẫu đi kèm. Trong bài, trẻ có thể ghép chữ thường ngay và chọn bài khác mà không cần đánh dấu hoàn thành.
+- Bảng có 4, 6, 7 hoặc 9 cột theo chiều rộng. Mỗi hình có từ mẫu đi kèm. Trong bài, trẻ có thể ghép chữ thường ngay và chọn bài khác mà không cần đánh dấu hoàn thành.
 - Mỗi bài từ `/hoc/alphabet/a` tới `/hoc/alphabet/z` tách tên chữ khỏi cách đọc
   trong từ. Nút loa cạnh chữ chỉ phát tên chữ, không đọc câu dẫn.
   Dùng bản thu cục bộ trong [names](../../client/public/alphabet/names/credits.txt).

@@ -164,7 +164,7 @@ try {
     assert.ok(await page.locator(".listen-page").evaluate(el => el.scrollWidth <= el.clientWidth));
     await button("Nghe cat").hover();
     await page.waitForTimeout(220);
-    assert.equal(await button("Nghe cat").evaluate(el => window.getComputedStyle(el).backgroundColor), "rgb(11, 98, 92)");
+    assert.equal(await button("Nghe cat").evaluate(el => window.getComputedStyle(el).backgroundColor), "rgb(148, 71, 106)");
     await button("Câu").click();
     await button("Ví dụ sau").click();
     await button("Mẹo của cô Vy").click();
