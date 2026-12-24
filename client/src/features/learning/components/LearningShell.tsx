@@ -7,6 +7,8 @@ import { publicLearningTheme, publicUiTokens } from "../../../theme";
 export function LearningShell({ children }: PropsWithChildren) {
   return (
     <ThemeProvider theme={publicLearningTheme}><Box sx={{
+      "--studio-blush": publicUiTokens.blush,
+      "--studio-muted": publicUiTokens.textSecondary,
       "--studio-ink": publicUiTokens.textPrimary,
       "--studio-primary": publicUiTokens.primary,
       "--studio-hover": publicUiTokens.primaryHover,

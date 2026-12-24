@@ -17,8 +17,8 @@ enum.
 
 ## Card
 
-Tủ sách dùng chung public learning theme: primary/action/tab active là teal đậm
-`#0F766E`; sky, mint, yellow và coral chỉ làm surface/badge phụ. Hai loại sách
+Tủ sách dùng chung public learning theme: hành động chính và tab đang chọn
+dùng màu hồng `#AD597F`. Hai loại sách
 được phân biệt thêm bằng icon, label và badge, không dùng tím hoặc chỉ dùng màu.
 
 - SGK: badge bộ sách, lớp, tập, `Sách học sinh`; CTA chính `Đọc sách`; CTA phụ

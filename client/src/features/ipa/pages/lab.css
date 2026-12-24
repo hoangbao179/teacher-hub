@@ -67,7 +67,7 @@
 }
 .lab .audio[aria-busy="true"] {
   cursor: progress;
-  box-shadow: inset 0 0 0 3px #cfaa60;
+  box-shadow: inset 0 0 0 3px var(--studio-primary);
 }
 .lab .audio .audio-label {
   display: grid;
@@ -79,7 +79,7 @@
   visibility: hidden;
 }
 .lab :focus-visible {
-  outline: 3px solid #355dd2;
+  outline: 3px solid var(--studio-primary);
   outline-offset: 3px;
 }
 .lab button:disabled {
@@ -178,7 +178,7 @@
   background: #f5eef4;
 }
 .lab .tone1 {
-  background: #eef5f4;
+  background: var(--studio-blush);
 }
 .lab .tone2,
 .lab .good {
@@ -233,14 +233,14 @@
   width: 100%;
   max-width: 460px;
   height: 70px;
-  background: #edf4ef;
+  background: var(--studio-blush);
   border-radius: 18px;
 }
 
 .lab .studio .record {
   min-height: 78px;
   padding: 18px 32px;
-  box-shadow: 0 0 0 6px #e3f0eb;
+  box-shadow: 0 0 0 6px var(--studio-blush);
   border-radius: 36px;
   font-size: 18px;
 }
@@ -356,7 +356,7 @@
 .lab .stages a {
   background: transparent;
   border: 0;
-  border-top: 1px solid #c6d9d1;
+  border-top: 1px solid var(--studio-line);
   border-radius: 0;
   width: 100%;
   justify-content: start;

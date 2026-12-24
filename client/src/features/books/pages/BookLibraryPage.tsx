@@ -61,8 +61,8 @@ export function BookLibraryPage() {
                 <Typography component="h1" sx={{ mt: { xs: 0.375, sm: 0.75 }, fontFamily: studio.displayFont, fontSize: { xs: 30, sm: 42, md: 52 }, letterSpacing: "-.025em", lineHeight: { xs: 1.1, sm: 1.14 }, fontWeight: 800 }}>Sách học sinh và tài liệu giáo viên</Typography>
                 <Typography color="text.secondary" sx={{ mt: { xs: 0.875, sm: 1.25 }, maxWidth: 650, fontSize: { xs: 14, sm: 17 }, lineHeight: { xs: 1.5, sm: 1.55 } }}>Chọn lớp để đọc sách Tiếng Anh từ nguồn chính thức của Nhà xuất bản Giáo dục Việt Nam.</Typography>
               </Box>
-              <Box aria-hidden="true" sx={{ display: { xs: "none", md: "grid" }, placeItems: "center", width: 184, height: 120, borderRadius: 3.5, bgcolor: "#152337", color: "white", boxShadow: "0 7px 18px rgba(23,34,56,.09)" }}>
-                <AutoStoriesOutlined sx={{ fontSize: 56, color: "#8edbc9" }} />
+              <Box aria-hidden="true" sx={{ display: { xs: "none", md: "grid" }, placeItems: "center", width: 184, height: 120, borderRadius: 3.5, bgcolor: "text.primary", color: "white", boxShadow: "0 7px 18px rgba(23,34,56,.09)" }}>
+                <AutoStoriesOutlined sx={{ fontSize: 56, color: "primary.main" }} />
                 <Typography sx={{ mt: -2.5, fontWeight: 700 }}>Đọc sách theo lớp</Typography>
               </Box>
             </Stack>
@@ -70,7 +70,7 @@ export function BookLibraryPage() {
         </Box>
 
         <Container maxWidth="lg" sx={{ py: { xs: 1.25, sm: 2, md: 2.5 } }}>
-          <Box data-testid="book-type-filter" role="group" aria-label="Chọn loại tài liệu" sx={{ width: { xs: "100%", sm: "fit-content" }, maxWidth: "100%", p: 0.5, border: "1px solid #dce8ea", borderRadius: "14px", bgcolor: "white", display: "flex", gap: 0.5 }}>
+          <Box data-testid="book-type-filter" role="group" aria-label="Chọn loại tài liệu" sx={{ width: { xs: "100%", sm: "fit-content" }, maxWidth: "100%", p: 0.5, border: 1, borderColor: "divider", borderRadius: "14px", bgcolor: "white", display: "flex", gap: 0.5 }}>
             <Button variant={activeBookType === "STUDENT_BOOK" ? "contained" : "text"} onClick={() => chooseBookType("STUDENT_BOOK")} aria-pressed={activeBookType === "STUDENT_BOOK"} sx={{ minHeight: 44, minWidth: 0, flex: { xs: 1, sm: "0 0 auto" }, px: { xs: 1, sm: 2 }, borderRadius: 2, whiteSpace: "nowrap", fontSize: { xs: 14, sm: 15 }, ...(activeBookType === "STUDENT_BOOK" ? { bgcolor: "primary.main", "&:hover": { bgcolor: "primary.dark" } } : {}) }}>Sách học sinh</Button>
             <Button variant={activeBookType === "TEACHER_BOOK" ? "contained" : "text"} onClick={() => chooseBookType("TEACHER_BOOK")} aria-pressed={activeBookType === "TEACHER_BOOK"} sx={{ minHeight: 44, minWidth: 0, flex: { xs: 1, sm: "0 0 auto" }, px: { xs: 1, sm: 2 }, borderRadius: 2, whiteSpace: "nowrap", fontSize: { xs: 14, sm: 15 }, ...(activeBookType === "TEACHER_BOOK" ? { bgcolor: "primary.main", "&:hover": { bgcolor: "primary.dark" } } : {}) }}>Tài liệu giáo viên</Button>
           </Box>
@@ -83,7 +83,7 @@ export function BookLibraryPage() {
             <Typography sx={{ fontSize: 12, fontWeight: 600 }}>Vuốt để xem thêm →</Typography>
           </Box>
           <Box data-testid="book-grade-filter" role="group" aria-label="Chọn lớp" sx={{ mt: { xs: 0.375, sm: 1 }, mx: { xs: -2, sm: 0 }, px: { xs: 2, sm: 0 }, py: { xs: 0.25, sm: 0 }, width: { xs: "auto", sm: "fit-content" }, maxWidth: { sm: "100%" }, overflowX: { xs: "auto", sm: "visible" }, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}>
-            <Box sx={{ width: "max-content", p: 0.5, border: "1px solid #dce8ea", borderRadius: "16px", bgcolor: "white", display: "flex", flexWrap: "nowrap", gap: 0.5 }}>
+            <Box sx={{ width: "max-content", p: 0.5, border: 1, borderColor: "divider", borderRadius: "16px", bgcolor: "white", display: "flex", flexWrap: "nowrap", gap: 0.5 }}>
               <Button variant={activeGrade === null ? "contained" : "text"} onClick={() => chooseGrade(null)} aria-pressed={activeGrade === null} sx={{ minHeight: 44, minWidth: 68, borderRadius: 2, ...(activeGrade === null ? { bgcolor: "primary.main", "&:hover": { bgcolor: "primary.dark" } } : {}) }}>Tất cả</Button>
               {grades.map((grade) => <Button key={grade} variant={activeGrade === grade ? "contained" : "text"} onClick={() => chooseGrade(grade)} aria-pressed={activeGrade === grade} aria-label={`Lớp ${grade}`} sx={{ minHeight: 44, minWidth: 44, p: 0, borderRadius: 2, ...(activeGrade === grade ? { bgcolor: "primary.main", "&:hover": { bgcolor: "primary.dark" } } : {}) }}>{grade}</Button>)}
             </Box>
@@ -96,7 +96,7 @@ export function BookLibraryPage() {
               return (
                 <Box component="section" aria-labelledby={`grade-${grade}-heading`} key={grade} data-testid={`book-group-${grade}`} sx={{ minWidth: 0, alignSelf: "start" }}>
                   <Stack direction="row" spacing={0.875} sx={{ alignItems: "center", mb: 1.25 }}>
-                    <Chip label={grade} sx={{ minWidth: 38, height: 38, bgcolor: "#e1f7f1", color: "primary.main", fontSize: 16, fontWeight: 800 }} />
+                    <Chip label={grade} sx={{ minWidth: 38, height: 38, bgcolor: "primary.light", color: "primary.main", fontSize: 16, fontWeight: 800 }} />
                     <Typography id={`grade-${grade}-heading`} component="h2" sx={{ minWidth: 0, fontSize: { xs: 18, sm: 20 }, fontWeight: 800 }}>Tiếng Anh lớp {grade}</Typography>
                     <Chip size="small" label={`${books.length} cuốn`} sx={{ ml: "auto !important", height: 24, color: "text.secondary" }} />
                   </Stack>

@@ -66,11 +66,9 @@ Homepage bắt đầu bằng section giới thiệu responsive, không có hero 
 
 ### Nhận diện Little English Studio
 
-- Dùng `publicUiTokens` trong `client/src/theme.ts` cho nền giấy ngà, chữ xanh mực,
-  tím mận và teal. Giữ màu hồng của lối vào Tự học ở header. Trong bài học,
-  teal đánh dấu hành động chính. Không phủ texture lên ảnh cô Vy hoặc bìa sách.
-- Tiêu đề lớn của Learning/Books dùng serif hệ thống hỗ trợ tiếng Việt. Nội dung,
-  điều khiển và khu giáo viên giữ Be Vietnam Pro. Ký hiệu IPA dùng nhóm font
+- Trang chủ, Góc tự học và Tủ sách dùng chung token trong `client/src/theme.ts`,
+  nền trắng hoặc hồng nhạt và chữ tối. Không phủ texture lên ảnh cô Vy hoặc bìa sách.
+- Tiêu đề, nội dung và điều khiển dùng Be Vietnam Pro. Mẫu chữ và ký hiệu IPA dùng nhóm font
   riêng của bảng âm. Kiểm tra cả dấu kép trong “tiếng”, “tiến độ” khi đổi font.
 - Trang chủ dùng `homepageTheme`/`homepageTokens` riêng: Be Vietnam Pro cả tiêu đề
   và brand, nền trắng `#FFFFFF`, hero/trust/chương trình/phản hồi hồng `#FFF2F6`
@@ -96,8 +94,8 @@ trên màn hình hẹp.
 
 - Trong Admin, teal là primary action, active navigation, focus accent và progress;
   không dùng purple/violet cho các vai trò này.
-- Public Learning, Books và Play cùng dùng teal đậm `#0F766E` cho primary action,
-  `#0B625C` cho hover, `#14B8A6` cho accent và các surface pastel dùng chung.
+- Khu công khai dùng hồng `#AD597F` cho hành động chính và focus,
+  `#94476A` khi hover và `#FFF2F6` cho nền nhấn.
 - Mint, sky blue và peach dùng cho grouping/metric/class type của Admin.
 - Warm yellow/orange báo cần chú ý hoặc paused/payment due.
 - Coral chỉ là accent nhỏ; green dùng cho success/active/paid.

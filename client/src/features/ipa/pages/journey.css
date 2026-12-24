@@ -17,10 +17,10 @@
   border: none;
   border-radius: 8px;
   overflow: hidden;
-  background: #e2e9e2;
+  background: var(--studio-blush);
 }
 .lab progress::-webkit-progress-bar {
-  background: #e2e9e2;
+  background: var(--studio-blush);
 }
 .lab progress::-webkit-progress-value {
   background: var(--studio-primary);
